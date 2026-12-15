@@ -1,102 +1,78 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 
-# Tindr website
+# Tindr & Varde website
 
-The public website for [Tindr](https://tindr.konfidensiell.no), an original
-desktop operating system for x86-64 and AArch64, written in Rust from an empty
-directory.
+The public field guide to **Tindr**, an original desktop operating system for
+x86-64 and AArch64, and **Varde**, the programming language made for it.
 
-The site is a parallax marketing and documentation front for the operating
-system. It uses the same design tokens, official mark and Fjord Sans typeface
-as the OS itself. Downloadable images today are placeholders; real UEFI disk
-images will take their place later.
+The site is built with [Astro](https://astro.build) as a static site. Pages are
+pre-rendered to HTML; JavaScript is used only for small enhancements such as
+the mobile menu, roadmap filters and glossary search.
 
-This repository is the website only. It does not build the kernel.
+Canonical domain: `https://tindr.konfidensiell.no`.
 
-## Domain and SEO
+## Pages
 
-The canonical site is `https://tindr.konfidensiell.no`.
-
-- `public/robots.txt` allows all crawlers and points at the sitemap.
-- `public/sitemap.xml` is generated from `src/app/core/data/site-catalog.json`
-  by `scripts/generate-sitemap.mjs`, the same catalogue the router and the
-  `SeoService` use. `npm run build` and `npm start` regenerate it first.
-- Every public route gets a canonical URL, Open Graph tags and `og:url` on
-  that domain.
+| Path             | Page                                                    |
+| ---------------- | ------------------------------------------------------- |
+| `/`              | Home: language, OS, route, rules, field guide preview   |
+| `/varde`         | The Varde language: why, compiler, self-hosting, rules  |
+| `/tindr`         | Tindr OS: snapshot, architecture, ideas, ten promises   |
+| `/roadmap`       | V0–V15 route with filters, open questions, Tindr track  |
+| `/field-guide`   | Plain-language guide, searchable glossary, document map |
+| `/download`      | Honest download page with marked placeholders           |
+| `/404`           | Custom not-found page                                   |
 
 ## Stack
 
-- Angular 22, standalone components, strict TypeScript, SCSS
-- Feature folders with lazy-loaded routes
-- Vitest for unit tests
+- Astro 7, static output
+- TypeScript for content data and small client scripts
+- Plain CSS with custom properties; no CSS framework
+- `@astrojs/sitemap` for `/sitemap-index.xml`
+- Self-hosted Fjord Sans, plus Fontsource variable Fraunces and JetBrains Mono
 
-## Architecture
+## Structure
 
 ```
-src/app/
-  core/
-    data/          site catalogue, release manifest, milestone copy
-    models/        typed records (pages, releases, milestones)
-    services/      ReleaseService, ParallaxService, SeoService
-    directives/    scroll parallax (requestAnimationFrame)
-  shared/components/
-    site-header, site-footer, tindr-mark, site-section
-  features/
-    home, about, roadmap, docs, download, not-found
+src/
+  components/     SiteHeader, SiteFooter, Mark, ContourField
+  data/           roadmap, content, glossary, site navigation, releases.json
+  layouts/        BaseLayout with SEO and Open Graph tags
+  pages/          index, varde, tindr, roadmap, field-guide, download, 404
+  styles/         global.css
 public/
-  brand/           official mark, Open Graph image, icons
-  downloads/       placeholder file and the official mark
-  fonts/fjord-sans Fjord Sans (self-hosted WOFF2 and OTF)
-  releases.json    the same manifest the download page reads
+  art/            og.png
+  brand/          official mark, icons, social image
+  downloads/      placeholder download and official mark PNG
+  fonts/          Fjord Sans (WOFF2 and OTF)
+  favicon.svg     orange field-guide favicon
+  robots.txt      allows crawlers, points at the sitemap
 ```
 
-`ReleaseService` fetches `/releases.json` and validates it with
-`parseReleaseManifest`. Both architecture entries currently point at
-`public/downloads/tindr-os-placeholder.txt`, marked as placeholders, with
-SHA-256 and size in the manifest. The official logo sits beside that file.
+## Content source of truth
 
-`ParallaxService` runs a single animation frame loop, shared by the
-`tindrParallax` directive. When `prefers-reduced-motion: reduce` is set,
-every layer offset is zero.
-
-Design tokens live as CSS custom properties in `src/styles/_tokens.scss` and
-follow the OS file `design/tokens.toml`: polar night, fjord water, snow, rime,
-glacier ice, moss, cloudberry and lingonberry.
-
-## Routes
-
-| Path        | Page                                      |
-| ----------- | ----------------------------------------- |
-| `/`         | Parallax home                             |
-| `/about`    | Architecture and principles (`/architecture` redirects here) |
-| `/roadmap`  | All 23 milestones, with status            |
-| `/docs`     | A longer public account of the project    |
-| `/download` | x86-64 and AArch64 downloads              |
-
-Milestone status on this site reflects the project as of November 2026:
-M0 to M2 are done, M3 is in progress, M4 to M22 are planned. The ten
-performance and trust promises are aims, not results.
+- Varde route and status (V0–V15): the Varde roadmap provided in December 2026.
+  V0–V13 are delivered. V14 is next: advanced language features and Varde IDE
+  1.0. V15 is ready for production.
+- Tindr OS snapshot: public Tindr OS material from November 2026. M0–M2 are
+  done, M3 is underway, and M4–M22 are planned. This is labelled as a dated
+  snapshot on the site.
+- Downloads: `src/data/releases.json` still lists clearly marked placeholder
+  files. Real UEFI images are not available yet.
 
 ## Development
 
 ```bash
 npm install
-npm start          # regenerates the sitemap, then serves the app
-npm test           # Vitest, once, via the Angular unit-test builder
-npm run build      # production build in dist/tindr-web/browser
+npm run dev        # local dev server on port 3000
+npm run build      # production build in dist/
+npm run preview    # preview the production build
 ```
 
-Node 20 or later is required. The default test runner is Vitest with jsdom,
-which is what `ng new --test-runner=vitest` generated. There is no Karma
-or ChromeHeadless target.
+Node 22 or later is recommended.
 
-## Brand
+## Brand and licence
 
-Fjord Sans and the two-peak mark were designed by Oliver Torden in 2026. He
-owns both and licenses them with the project under Apache-2.0. Tindr Sans is
-the operating system's fallback face; this site uses a system sans for the
-few glyphs Fjord Sans does not yet contain.
-
-## Licence
-
-Apache License 2.0. See `LICENSE` and `NOTICE`.
+Fjord Sans and the two-peak Tindr mark were designed by Oliver Torden in 2026
+and are licensed with the project under Apache-2.0. The Tindr & Varde site is
+also licensed under Apache-2.0. See `LICENSE` and `NOTICE`.

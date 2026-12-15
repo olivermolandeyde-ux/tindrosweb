@@ -1,0 +1,2215 @@
+---
+// SPDX-License-Identifier: Apache-2.0
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ContourField from '../components/ContourField.astro';
+import Mark from '../components/Mark.astro';
+import { VARDE_STEPS, TINDR_MILESTONES } from '../data/roadmap';
+
+const tapeItems = [
+  'Self-hosted since V10',
+  'Mature language at V11',
+  'Tooling at V12',
+  'Packages at V13',
+  'IDE next at V14',
+  'Production at V15',
+];
+
+const guideCards = [
+  {
+    number: '01',
+    tag: 'Compiler',
+    title: 'What is a compiler?',
+    text: 'The program that turns Varde into something the machine can run. Here is what each stage does, in plain words.',
+    href: '/field-guide#compiler',
+  },
+  {
+    number: '02',
+    tag: 'Proof',
+    title: 'What is self-hosting?',
+    text: 'Stage 1 builds Varde. Stage 2 rebuilds it. Stage 3 matches stage 2, byte for byte. That is the proof.',
+    href: '/field-guide#self-hosting',
+  },
+  {
+    number: '03',
+    tag: 'Tindr',
+    title: 'What is a Weave?',
+    text: 'A schedulable thread in Tindr. A user Weave that faults is stopped, and the kernel keeps running.',
+    href: '/field-guide#glossary',
+  },
+];
+
+const tindrDone = TINDR_MILESTONES.filter((m) => m.status === 'done').length;
+const tindrCurrent = TINDR_MILESTONES.find((m) => m.status === 'current');
+---
+
+<BaseLayout>
+  <!-- HERO -->
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="hero-contours" aria-hidden="true">
+      <ContourField />
+    </div>
+    <div class="hero-disc" aria-hidden="true"></div>
+
+    <div class="shell hero-grid">
+      <div class="hero-copy">
+        <div class="hero-meta">
+          <p class="eyebrow">Varde · the language of Tindr</p>
+          <span class="hero-issue">Field note 01 / 2026</span>
+        </div>
+
+        <h1 id="hero-title">
+          Code that<br />
+          <span class="hero-indent">stands on</span><br />
+          <em>its own.</em>
+        </h1>
+
+        <p class="hero-lead">
+          Varde is the programming language made for <strong>Tindr</strong>, an original desktop
+          operating system. Its compiler is written in Varde and compiles itself. The route to 1.0
+          has a marker for every step.
+        </p>
+
+        <div class="hero-actions">
+          <a class="btn btn--orange" href="/varde">
+            Explore Varde
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M9 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5" /></svg>
+          </a>
+          <a class="btn btn--ghost" href="/roadmap">Follow the route</a>
+        </div>
+
+        <dl class="hero-stats">
+          <div>
+            <dt>Delivered</dt>
+            <dd>V0–V13</dd>
+          </div>
+          <div>
+            <dt>Next marker</dt>
+            <dd>V14 · IDE</dd>
+          </div>
+          <div>
+            <dt>Two machines</dt>
+            <dd>x86-64 · ARM64</dd>
+          </div>
+        </dl>
+      </div>
+
+      <div class="hero-art">
+        <div class="map-wrap">
+          <div class="map-frame">
+            <div class="map-contours" aria-hidden="true">
+              <ContourField tone="dark" />
+            </div>
+            <div class="map-head">
+              <span>Route map</span>
+              <span>V0 — V15</span>
+            </div>
+
+            <svg class="map-svg" viewBox="0 0 560 610" role="img" aria-labelledby="map-title map-desc">
+              <title id="map-title">Varde route map</title>
+              <desc id="map-desc">A trail from V0 to V15. V0 to V13 are delivered. V14 is next. V15 lies ahead.</desc>
+
+              <g class="map-grid" aria-hidden="true">
+                <path d="M40 130H520M40 250H520M40 370H520M40 490H520" />
+                <path d="M120 40V560M240 40V560M360 40V560M480 40V560" />
+              </g>
+
+              <path
+                class="route-base"
+                d="M90 535 C 110 480 160 465 230 440 S 320 440 340 405 S 430 390 410 330 S 390 270 360 235 S 290 200 300 160 S 400 130 440 78"
+              />
+              <path
+                class="route-done"
+                d="M90 535 C 110 480 160 465 230 440 S 320 440 340 405 S 430 390 410 330 S 390 270 360 235"
+              />
+              <path
+                class="route-next"
+                d="M360 235 S 290 200 300 160 S 400 130 440 78"
+              />
+
+              <!-- V0-V9 -->
+              <g class="marker marker--done">
+                <circle cx="90" cy="535" r="7" />
+                <text x="50" y="568">V0–V9</text>
+                <text class="sub" x="46" y="583">FOUNDATION</text>
+              </g>
+
+              <!-- V10 -->
+              <g class="marker marker--done">
+                <circle cx="230" cy="440" r="7" />
+                <text x="248" y="444">V10</text>
+                <text class="sub" x="248" y="458">SELF-HOSTED</text>
+              </g>
+
+              <!-- V11 -->
+              <g class="marker marker--done">
+                <circle cx="340" cy="405" r="7" />
+                <text x="357" y="398">V11</text>
+                <text class="sub" x="357" y="412">MATURE</text>
+              </g>
+
+              <!-- V12 -->
+              <g class="marker marker--done">
+                <circle cx="410" cy="330" r="7" />
+                <text x="426" y="326">V12</text>
+                <text class="sub" x="426" y="340">TOOLS</text>
+              </g>
+
+              <!-- V13 -->
+              <g class="marker marker--done">
+                <circle cx="360" cy="235" r="7" />
+                <text x="376" y="239">V13</text>
+                <text class="sub" x="376" y="253">PACKAGES</text>
+              </g>
+
+              <!-- V14 next -->
+              <g class="marker marker--next">
+                <circle class="halo" cx="300" cy="160" r="22" />
+                <circle class="core" cx="300" cy="160" r="12" />
+                <path d="M231 141H270" />
+                <text x="152" y="145">V14 · NEXT</text>
+                <text class="sub" x="152" y="159">IDE 1.0</text>
+              </g>
+
+              <!-- V15 -->
+              <g class="marker marker--ahead">
+                <circle cx="440" cy="78" r="9" />
+                <text x="456" y="75">V15</text>
+                <text class="sub" x="456" y="89">PRODUCTION</text>
+              </g>
+
+              <!-- compass -->
+              <g class="compass" transform="translate(476 498)" aria-hidden="true">
+                <circle cx="0" cy="0" r="30" />
+                <path d="M0-24V-8M0 24V8M-24 0H-8M24 0H8" />
+                <path d="M0-19L6 0L0 19L-6 0Z" class="needle" />
+                <text x="0" y="-36">N</text>
+              </g>
+            </svg>
+
+            <div class="map-foot">
+              <span><i class="key key--done"></i>Delivered</span>
+              <span><i class="key key--next"></i>Next</span>
+              <span><i class="key key--ahead"></i>Ahead</span>
+            </div>
+          </div>
+
+          <div class="cairn-card" aria-hidden="true">
+            <svg viewBox="0 0 180 200">
+              <ellipse cx="90" cy="184" rx="62" ry="9" fill="rgba(17,35,29,.16)" />
+              <path d="M27 151 C29 130 53 119 86 121 C119 123 144 135 148 154 C144 174 117 185 84 184 C51 183 29 172 27 151Z" fill="#11231d" />
+              <path d="M40 115 C43 95 60 85 84 87 C108 89 126 99 129 117 C125 132 107 140 82 139 C57 138 43 130 40 115Z" fill="#ef5a2b" stroke="#11231d" stroke-width="2.5" />
+              <path d="M54 78 C57 60 69 52 86 53 C103 54 117 62 120 78 C117 90 102 97 85 96 C68 95 56 89 54 78Z" fill="#d8cfbb" stroke="#11231d" stroke-width="2.5" />
+              <path d="M67 44 C69 28 78 21 88 22 C100 23 110 30 112 44 C109 54 99 58 88 57 C77 56 69 52 67 44Z" fill="#a8d5d2" stroke="#11231d" stroke-width="2.5" />
+              <text x="90" y="199" text-anchor="middle">varde · n. cairn</text>
+            </svg>
+          </div>
+
+          <div class="stamp2" aria-hidden="true">
+            <span>Stage 2</span>
+            <strong>=</strong>
+            <span>Stage 3</span>
+            <small>byte for byte</small>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tape" aria-hidden="true">
+      <div class="tape-track">
+        {[0, 1].map(() => (
+          <div class="tape-group">
+            {tapeItems.map((item) => (
+              <>
+                <span>{item}</span>
+                <i>✦</i>
+              </>
+            ))}
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- TWO TRACKS -->
+  <section class="tracks section" aria-labelledby="tracks-title">
+    <div class="shell">
+      <header class="split-head reveal">
+        <div>
+          <p class="eyebrow">Two names, one trail</p>
+          <h2 id="tracks-title">A language and the summit <em>it climbs.</em></h2>
+        </div>
+        <p class="lead">
+          A <strong>varde</strong> is a cairn: stones stacked to mark the way. A <strong>tind</strong> is
+          a peak. Varde is the language. Tindr is the operating system it is made for. Each one
+          has its own route, and neither takes shortcuts.
+        </p>
+      </header>
+
+      <div class="track-grid">
+        <a class="track-card track-card--varde reveal" href="/varde">
+          <div class="track-top">
+            <span class="track-number">01</span>
+            <span class="pill pill--orange">The language</span>
+          </div>
+
+          <div class="track-art track-art--varde" aria-hidden="true">
+            <svg viewBox="0 0 520 260">
+              <g fill="none" stroke="currentColor" stroke-width="1.2" opacity=".28">
+                <path d="M10 210 C 70 170 120 220 190 180 S 330 120 420 170 S 500 140 520 150" />
+                <path d="M0 230 C 70 190 140 240 210 200 S 340 150 430 190 S 505 165 530 168" />
+                <path d="M0 250 C 80 220 150 260 230 225 S 360 185 450 215 S 510 195 530 198" />
+              </g>
+              <g transform="translate(160 18)">
+                <path d="M20 160 C23 139 52 126 92 128 C132 130 160 144 164 164 C160 188 130 200 92 199 C54 198 23 185 20 160Z" fill="var(--ink)" />
+                <path d="M36 116 C39 94 60 82 90 84 C120 86 143 98 146 118 C142 136 120 146 90 145 C60 144 41 134 36 116Z" fill="var(--orange)" stroke="var(--ink)" stroke-width="3" />
+                <path d="M54 76 C57 55 72 45 93 46 C114 47 132 57 136 76 C132 91 114 99 92 98 C70 97 57 90 54 76Z" fill="var(--paper-3)" stroke="var(--ink)" stroke-width="3" />
+                <path d="M70 40 C72 22 83 14 96 15 C110 16 122 24 125 41 C121 52 109 57 95 56 C81 55 72 50 70 40Z" fill="var(--ice)" stroke="var(--ink)" stroke-width="3" />
+              </g>
+              <g class="track-grid-lines" stroke="currentColor" stroke-width="1" opacity=".3">
+                <path d="M0 90H520M0 130H520M0 170H520M0 210H520" />
+                <path d="M90 40V250M200 40V250M310 40V250M420 40V250" />
+              </g>
+            </svg>
+            <span class="art-label art-label--tl">Self-hosted since V10</span>
+            <span class="art-label art-label--br">2 = 3 · byte for byte</span>
+          </div>
+
+          <h3>Varde</h3>
+          <p class="track-lede">A language you can trust to build itself.</p>
+          <p class="track-body">
+            Written in Rust first, then rewritten in Varde. Stage 1 builds Varde. Stage 2 rebuilds
+            it. Stage 3 matches stage 2, byte by byte. Today V0–V13 are delivered and the next
+            marker is V14: Varde IDE 1.0.
+          </p>
+          <span class="text-link">
+            Explore the language
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M9 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5" /></svg>
+          </span>
+        </a>
+
+        <a class="track-card track-card--tindr reveal" href="/tindr">
+          <div class="track-top">
+            <span class="track-number">02</span>
+            <span class="pill pill--next">The operating system</span>
+          </div>
+
+          <div class="track-art track-art--tindr" aria-hidden="true">
+            <svg viewBox="0 0 520 260">
+              <g opacity=".35" fill="none" stroke="currentColor" stroke-width="1.2">
+                <path d="M0 205 L90 160 L150 185 L230 125 L310 175 L390 130 L470 170 L520 150" />
+                <path d="M0 230 L100 195 L170 215 L260 170 L340 205 L420 175 L520 205" />
+              </g>
+              <g transform="translate(150 76) scale(0.0029)" fill="currentColor">
+                <polygon points="31204,0 44143,14078 39870,19162 33895,13011 20479,33912 0,33912" />
+                <polygon points="51047,7319 74575,33912 70957,33912 53780,20921 46694,33912 28561,33912" />
+              </g>
+              <circle cx="420" cy="72" r="34" fill="var(--orange)" />
+              <g fill="none" stroke="var(--orange)" stroke-width="1.5" opacity=".6">
+                <circle cx="420" cy="72" r="50" />
+                <circle cx="420" cy="72" r="68" />
+              </g>
+            </svg>
+            <span class="art-label art-label--tl">Public snapshot · Nov 2026</span>
+            <span class="art-label art-label--br">M0–M2 done · M3 underway</span>
+          </div>
+
+          <h3>Tindr</h3>
+          <p class="track-lede">The summit Varde is climbing.</p>
+          <p class="track-body">
+            An original desktop system for x86-64 and AArch64, written in Rust from an empty
+            directory. No Linux underneath. Its own UEFI boot, kernel, file system and security
+            model: handles with rights, not root.
+          </p>
+          <span class="text-link">
+            Meet the operating system
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M9 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5" /></svg>
+          </span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ROUTE SO FAR -->
+  <section class="route section section--paper-2" aria-labelledby="route-title">
+    <div class="shell route-grid">
+      <div class="route-intro reveal">
+        <p class="eyebrow">The route · V0 to V15</p>
+        <h2 id="route-title">Every milestone leaves a <em>marker.</em></h2>
+        <p class="lead">
+          The milestones are taken in order. None is skipped. Each one has a written plan before
+          work starts, and a report with evidence when it is done.
+        </p>
+        <a class="btn btn--ink" href="/roadmap">
+          Open the full roadmap
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M9 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5" /></svg>
+        </a>
+      </div>
+
+      <ol class="route-list">
+        {VARDE_STEPS.map((step, index) => (
+          <li class:list={['route-row', `route-row--${step.status}`, 'reveal']}>
+            <a href={`/roadmap#${step.id}`} class="route-link">
+              <span class="route-code">{step.code}</span>
+              <span class="route-main">
+                <span class="route-name">{step.title}</span>
+                <span class="route-copy">{step.summary}</span>
+              </span>
+              <span class="route-state">
+                <span class:list={['pill', `pill--${step.status}`]}>{step.statusLabel}</span>
+                <span class="route-arrow" aria-hidden="true">↗</span>
+              </span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <!-- RULES -->
+  <section class="rules section section--ink dark" aria-labelledby="rules-title">
+    <div class="shell rules-grid">
+      <div class="rules-quote reveal">
+        <p class="eyebrow">Rules of the road</p>
+        <blockquote>
+          <p>“Ferdig” betyr at automatiske tester beviser det, <em>ikke at noen sier det.</em></p>
+          <footer>“Done” means automatic tests prove it, not that someone says it.</footer>
+        </blockquote>
+        <p class="rules-note">
+          These rules come from the project itself. They are not marketing promises. They are how
+          the work is checked.
+        </p>
+      </div>
+
+      <ul class="rule-list">
+        <li class="reveal">
+          <span class="rule-num">01</span>
+          <h3>In order, never skipped.</h3>
+          <p>Milestones are taken in sequence. IDE work does not start before V14, and never ahead of V10.</p>
+        </li>
+        <li class="reveal">
+          <span class="rule-num">02</span>
+          <h3>Proof, not claims.</h3>
+          <p>Every milestone needs a plan before it starts and a report with evidence when it ends.</p>
+        </li>
+        <li class="reveal">
+          <span class="rule-num">03</span>
+          <h3>Tests are never weakened.</h3>
+          <p>A test is not skipped, deleted or made easier just to get a green result.</p>
+        </li>
+        <li class="reveal">
+          <span class="rule-num">04</span>
+          <h3>Speed matters.</h3>
+          <p>Make Varde faster: the compiler and the code it produces. Slow spots found on the way go into the decision log.</p>
+        </li>
+        <li class="reveal">
+          <span class="rule-num">05</span>
+          <h3>No feature without a need.</h3>
+          <p>A language feature must answer a documented need. This rule guides V14 and every version after it.</p>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- BENTO / INSIDE -->
+  <section class="inside section" aria-labelledby="inside-title">
+    <div class="shell">
+      <header class="split-head reveal">
+        <div>
+          <p class="eyebrow">Inside the language</p>
+          <h2 id="inside-title">A look under the <em>bonnet.</em></h2>
+        </div>
+        <p class="lead">
+          A compiler, a proof, a set of tools and a way to share code. No magic: each part has a
+          job, and each job has a test.
+        </p>
+      </header>
+
+      <div class="bento">
+        <article class="bento-card bento-card--wide bento-stage reveal">
+          <div class="bento-head">
+            <span class="tag">Self-hosting</span>
+            <span class="num">01</span>
+          </div>
+          <h3>Four stages. One proof.</h3>
+          <p class="bento-copy">
+            Stage 0 is the old Rust compiler. It builds stage 1, the Varde compiler. Stage 1
+            builds stage 2. Stage 2 builds stage 3. When stage 2 and stage 3 match, the compiler
+            stands on its own feet.
+          </p>
+          <div class="stage-flow" aria-label="Stage 0 builds stage 1, stage 1 builds stage 2, stage 2 builds stage 3">
+            <div class="stage-box stage-box--rust">
+              <span class="stage-label">Stage 0</span>
+              <strong>Rust compiler</strong>
+              <small>the old way</small>
+            </div>
+            <span class="stage-arrow" aria-hidden="true">→</span>
+            <div class="stage-box stage-box--dark">
+              <span class="stage-label">Stage 1</span>
+              <strong>Varde compiler</strong>
+              <small>built by stage 0</small>
+            </div>
+            <span class="stage-arrow" aria-hidden="true">→</span>
+            <div class="stage-box stage-box--orange">
+              <span class="stage-label">Stage 2</span>
+              <strong>Varde compiler</strong>
+              <small>built by stage 1</small>
+            </div>
+            <span class="stage-arrow stage-arrow--equals" aria-hidden="true">=</span>
+            <div class="stage-box stage-box--orange">
+              <span class="stage-label">Stage 3</span>
+              <strong>Varde compiler</strong>
+              <small>built by stage 2</small>
+            </div>
+          </div>
+        </article>
+
+        <article class="bento-card bento-card--pipeline reveal">
+          <div class="bento-head">
+            <span class="tag">The compiler</span>
+            <span class="num">02</span>
+          </div>
+          <h3>Text in, code out.</h3>
+          <ol class="pipeline">
+            <li><span>01</span><div><strong>Lexer</strong><p>Splits the text into words and symbols: fn, main, (.</p></div></li>
+            <li><span>02</span><div><strong>Parser &amp; AST</strong><p>Finds the structure of the program as a tree.</p></div></li>
+            <li><span>03</span><div><strong>Type check</strong><p>Makes sure a number cannot be added to text by accident.</p></div></li>
+            <li><span>04</span><div><strong>Backend</strong><p>Writes the finished code: WebAssembly, x86-64 or ARM64.</p></div></li>
+          </ol>
+        </article>
+
+        <article class="bento-card bento-card--orange reveal">
+          <span class="bento-big">2 = 3</span>
+          <p>Stage 2 and stage 3 are identical, <strong>byte for byte.</strong></p>
+          <span class="bento-foot">The self-hosting test</span>
+        </article>
+
+        <article class="bento-card bento-card--tools reveal">
+          <div class="bento-head">
+            <span class="tag">Everyday tools</span>
+            <span class="num">04</span>
+          </div>
+          <h3>Sharp tools, built in Rust.</h3>
+          <ul class="chip-list" aria-label="Varde developer tools">
+            <li>LSP language server</li>
+            <li>varde fmt</li>
+            <li>varde debug</li>
+            <li>varde dap</li>
+            <li>varde profile</li>
+            <li>VS Code extension</li>
+          </ul>
+          <p class="bento-note">
+            Symbols, references, rename, signature help and colours are in the LSP. The debugger
+            works at function level. The profiler counts instructions per function. The VS Code
+            extension is written, but has not been run inside VS Code yet.
+          </p>
+        </article>
+
+        <article class="bento-card bento-card--packages reveal">
+          <div class="bento-head">
+            <span class="tag">Packages · V13</span>
+            <span class="num">05</span>
+          </div>
+          <h3>Share code. Pin the version.</h3>
+          <p class="bento-copy">
+            A package can use other packages. You know exactly which version is in use. The
+            registry is a folder with checksums. An online network registry is not built yet.
+          </p>
+          <div class="package-list" aria-hidden="true">
+            <span><i></i>pkg.toml</span>
+            <span><i></i>checksums</span>
+            <span><i></i>dependencies</span>
+            <span><i></i>version lock</span>
+          </div>
+        </article>
+
+        <article class="bento-card bento-card--diff reveal">
+          <div class="bento-head">
+            <span class="tag">Differential test</span>
+            <span class="num">06</span>
+          </div>
+          <h3>Same files. Same result. Every time.</h3>
+          <div class="diff-rows" aria-hidden="true">
+            <div><span>Rust compiler</span><b>output A</b></div>
+            <div><span>Varde compiler</span><b>output A</b></div>
+          </div>
+          <p class="bento-copy">
+            V10 used differential tests against the Rust compiler on the same files. It also ran
+            every program in tests/run, all 22 examples, fuzzing, and the full CI on both
+            architectures.
+          </p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- TINDR TEASER -->
+  <section class="tindr-teaser section section--pine dark" aria-labelledby="tindr-title">
+    <div class="teaser-contours" aria-hidden="true">
+      <ContourField tone="dark" />
+    </div>
+    <div class="shell teaser-grid">
+      <div class="teaser-copy reveal">
+        <p class="eyebrow">Tindr OS · Public snapshot · November 2026</p>
+        <h2 id="tindr-title">The peak the language is <em>climbing.</em></h2>
+        <p class="lead">
+          Tindr is an original desktop operating system for x86-64 and AArch64, written in Rust
+          from an empty directory. It is not a skin on Linux. It does not borrow another system's
+          identity.
+        </p>
+
+        <dl class="teaser-stats">
+          <div><dt>Milestones</dt><dd>23</dd></div>
+          <div><dt>Tagged &amp; done</dt><dd>M0–M2</dd></div>
+          <div><dt>Underway</dt><dd>{tindrCurrent?.code} · Weaves</dd></div>
+        </dl>
+
+        <div class="teaser-actions">
+          <a class="btn btn--orange" href="/tindr">
+            Meet Tindr OS
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M9 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5" /></svg>
+          </a>
+          <a class="btn btn--ghost-light" href="/field-guide#glossary">Read the glossary</a>
+        </div>
+      </div>
+
+      <div class="os-visual reveal" aria-hidden="true">
+        <div class="boot-window">
+          <div class="boot-sky">
+            <div class="boot-mark"><Mark label="" /></div>
+            <p class="boot-name">Tindr</p>
+            <p class="boot-sub">an original operating system</p>
+            <svg class="boot-ridges" viewBox="0 0 600 160" preserveAspectRatio="none">
+              <polygon points="0,120 90,92 160,106 250,72 330,100 420,68 500,96 600,78 600,160 0,160" fill="#12271f" />
+              <polygon points="0,138 80,120 180,134 280,108 370,128 460,102 540,124 600,114 600,160 0,160" fill="#0b1915" />
+              <polyline points="0,138 80,120 180,134 280,108 370,128 460,102 540,124 600,114" fill="none" stroke="#ef5a2b" stroke-width="2" />
+            </svg>
+          </div>
+        </div>
+
+        <div class="os-card">
+          <div class="os-card-bar">
+            <span class="os-dots"><i></i><i></i><i></i></span>
+            <span>tindr · read me</span>
+          </div>
+          <div class="os-card-body">
+            <span class="pill pill--next">M3 underway</span>
+            <p class="os-card-title">Small kernel.<br /><em>Restartable services.</em></p>
+            <ul>
+              <li><span>Weaves</span><b>schedulable threads</b></li>
+              <li><span>Gates</span><b>messages and calls</b></li>
+              <li><span>Ledger</span><b>handles with rights</b></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="os-chip os-chip--top"><span>{tindrDone} of 23</span> tagged &amp; done</div>
+        <div class="os-chip os-chip--bottom"><span>W^X</span> on every mapped page</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FIELD GUIDE -->
+  <section class="guide section section--paper-2" aria-labelledby="guide-title">
+    <div class="shell">
+      <header class="split-head reveal">
+        <div>
+          <p class="eyebrow">The field guide</p>
+          <h2 id="guide-title">No IT background? <em>Start here.</em></h2>
+        </div>
+        <p class="lead">
+          Short explanations of the words this project uses every day, written for people who do
+          not work in software. Then go as deep as you like.
+        </p>
+      </header>
+
+      <div class="guide-grid">
+        {guideCards.map((card) => (
+          <a class="guide-card reveal" href={card.href}>
+            <div class="guide-top">
+              <span class="guide-number">{card.number}</span>
+              <span class="tag">{card.tag}</span>
+            </div>
+            <h3>{card.title}</h3>
+            <p>{card.text}</p>
+            <span class="text-link">
+              Read in the field guide
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M9 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5" /></svg>
+            </span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- CLOSE -->
+  <section class="close section section--orange" aria-labelledby="close-title">
+    <div class="close-ghost" aria-hidden="true">V15</div>
+    <div class="shell close-inner reveal">
+      <p class="eyebrow">The trail continues</p>
+      <h2 id="close-title">The route is long.<br />Every marker is <em>tested.</em></h2>
+      <p class="close-lead">
+        V0–V13 are delivered. V14 is next: advanced features that earn their place, and Varde IDE
+        1.0. V15 is ready for production. Follow the work, or start with the words.
+      </p>
+      <div class="close-actions">
+        <a class="btn btn--ink" href="/roadmap">
+          Read the roadmap
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M9 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5" /></svg>
+        </a>
+        <a class="btn btn--ghost" href="/field-guide">Open the field guide</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  /* HERO */
+
+  .hero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    padding-top: clamp(2.5rem, 5vw, 4.5rem);
+    background: var(--paper);
+  }
+
+  .hero-contours {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    opacity: 0.7;
+    mask-image: linear-gradient(90deg, transparent 0%, black 35%, black 100%);
+  }
+
+  .hero-disc {
+    position: absolute;
+    z-index: -1;
+    top: 9%;
+    right: 5%;
+    width: clamp(18rem, 38vw, 36rem);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--orange);
+    opacity: 0.94;
+  }
+
+  .hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(2.5rem, 5vw, 4.5rem);
+    padding-bottom: clamp(3rem, 6vw, 5rem);
+  }
+
+  .hero-copy,
+  .hero-art {
+    min-width: 0;
+  }
+
+  .hero-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding-bottom: 1.2rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .hero-issue {
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+
+  .hero h1 {
+    margin-top: clamp(1.8rem, 4vw, 3rem);
+    font-size: clamp(4rem, 10.5vw, 9.2rem);
+    font-weight: 520;
+    letter-spacing: -0.06em;
+    line-height: 0.82;
+  }
+
+  .hero h1 em {
+    display: inline-block;
+    color: var(--orange-dark);
+    font-weight: 430;
+    padding-right: 0.08em;
+  }
+
+  .hero-indent {
+    padding-left: clamp(1rem, 4vw, 4rem);
+  }
+
+  .hero-lead {
+    max-width: 37rem;
+    margin-top: clamp(1.7rem, 3vw, 2.4rem);
+    color: var(--ink-2);
+    font-size: clamp(1.08rem, 1.45vw, 1.28rem);
+    line-height: 1.55;
+  }
+
+  .hero-lead strong {
+    font-weight: 700;
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.8rem;
+    margin-top: 1.9rem;
+  }
+
+  .hero-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.75rem;
+    margin-top: clamp(2.2rem, 4vw, 3.2rem);
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .hero-stats dt {
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+
+  .hero-stats dd {
+    margin-top: 0.3rem;
+    font-family: var(--font-mono);
+    font-size: clamp(0.72rem, 1.2vw, 0.86rem);
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    line-height: 1.3;
+  }
+
+  .hero-art {
+    position: relative;
+    align-self: center;
+  }
+
+  .map-wrap {
+    position: relative;
+    width: min(100%, 35rem);
+    margin-inline: auto;
+    padding: 1.2rem 0 2.6rem 1.2rem;
+  }
+
+  .map-frame {
+    position: relative;
+    overflow: hidden;
+    border: 1.5px solid var(--ink);
+    border-radius: 1.25rem;
+    background: var(--pine-2);
+    color: var(--cream);
+    box-shadow: 12px 12px 0 var(--ink);
+    transform: rotate(1.4deg);
+  }
+
+  .map-contours {
+    position: absolute;
+    inset: 0;
+    opacity: 0.8;
+  }
+
+  .map-head {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem 1.2rem;
+    border-bottom: 1px solid var(--dark-line);
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--cream-muted);
+  }
+
+  .map-svg {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    height: auto;
+  }
+
+  .map-grid path {
+    fill: none;
+    stroke: var(--cream);
+    stroke-width: 0.7;
+    opacity: 0.08;
+  }
+
+  .route-base,
+  .route-done,
+  .route-next {
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .route-base {
+    stroke: var(--cream);
+    stroke-width: 2;
+    stroke-dasharray: 3 8;
+    opacity: 0.4;
+  }
+
+  .route-done {
+    stroke: var(--orange);
+    stroke-width: 4.5;
+  }
+
+  .route-next {
+    stroke: var(--lime);
+    stroke-width: 2.5;
+    stroke-dasharray: 2 7;
+    stroke-linecap: round;
+  }
+
+  .marker text {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    fill: var(--cream);
+  }
+
+  .marker text.sub {
+    font-size: 7.5px;
+    font-weight: 500;
+    fill: var(--cream-muted);
+    letter-spacing: 0.12em;
+  }
+
+  .marker--done circle {
+    fill: var(--orange);
+    stroke: var(--pine-2);
+    stroke-width: 3;
+  }
+
+  .marker--ahead circle {
+    fill: var(--pine-2);
+    stroke: var(--cream);
+    stroke-width: 2.5;
+  }
+
+  .marker--next .halo {
+    fill: rgba(221, 229, 111, 0.18);
+    stroke: var(--lime);
+    stroke-width: 1.5;
+  }
+
+  .marker--next .core {
+    fill: var(--lime);
+    stroke: var(--pine-2);
+    stroke-width: 3;
+  }
+
+  .marker--next path {
+    stroke: var(--lime);
+    stroke-width: 1.5;
+    fill: none;
+  }
+
+  .marker--next text {
+    fill: var(--lime);
+  }
+
+  .compass circle,
+  .compass path {
+    fill: none;
+    stroke: var(--cream);
+    stroke-width: 1;
+    opacity: 0.45;
+  }
+
+  .compass .needle {
+    fill: var(--orange);
+    stroke: var(--orange);
+    opacity: 0.9;
+  }
+
+  .compass text {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    fill: var(--cream-muted);
+    text-anchor: middle;
+    letter-spacing: 0.1em;
+  }
+
+  .map-foot {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.5rem 1.15rem;
+    padding: 0.85rem 1.4rem;
+    border-top: 1px solid var(--dark-line);
+    font-family: var(--font-mono);
+    font-size: 0.58rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--cream-muted);
+  }
+
+  .map-foot span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .key {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    display: inline-block;
+  }
+
+  .key--done { background: var(--orange); }
+  .key--next { background: var(--lime); }
+  .key--ahead { border: 1.5px solid var(--cream); }
+
+  .cairn-card {
+    position: absolute;
+    left: -0.5rem;
+    bottom: -0.5rem;
+    z-index: 3;
+    width: 8.7rem;
+    padding: 0.65rem 0.65rem 0.5rem;
+    border: 1.5px solid var(--ink);
+    border-radius: 0.9rem;
+    background: var(--paper-bright);
+    box-shadow: 5px 5px 0 var(--ink);
+    transform: rotate(-5deg);
+    animation: drift 7s ease-in-out infinite;
+  }
+
+  .cairn-card svg {
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+
+  .cairn-card text {
+    font-family: var(--font-mono);
+    font-size: 7.5px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    fill: var(--ink);
+    text-transform: uppercase;
+  }
+
+  .stamp2 {
+    position: absolute;
+    right: -0.6rem;
+    bottom: 5.5rem;
+    z-index: 3;
+    display: grid;
+    justify-items: center;
+    gap: 0.05rem;
+    width: 8.3rem;
+    padding: 0.65rem 0.6rem;
+    border: 1.5px solid var(--ink);
+    border-radius: 0.55rem;
+    background: var(--lime);
+    box-shadow: 4px 4px 0 var(--ink);
+    font-family: var(--font-mono);
+    font-size: 0.56rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    line-height: 1.3;
+    text-align: center;
+    text-transform: uppercase;
+    transform: rotate(5deg);
+  }
+
+  .stamp2 strong {
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    font-weight: 600;
+    line-height: 1;
+  }
+
+  .stamp2 small {
+    font-size: 0.5rem;
+    letter-spacing: 0.12em;
+    color: var(--ink-2);
+  }
+
+  .tape {
+    position: relative;
+    z-index: 5;
+    overflow: hidden;
+    border-top: 1.5px solid var(--ink);
+    border-bottom: 1.5px solid var(--ink);
+    background: var(--orange);
+    color: var(--ink);
+  }
+
+  .tape-track {
+    display: flex;
+    width: max-content;
+    animation: marquee 36s linear infinite;
+  }
+
+  .tape-group {
+    display: flex;
+    align-items: center;
+    gap: 1.4rem;
+    padding: 0.7rem 1.4rem 0.7rem 0;
+    padding-left: 1.4rem;
+    font-family: var(--font-display);
+    font-size: clamp(1.2rem, 2.1vw, 1.65rem);
+    font-weight: 540;
+    letter-spacing: -0.025em;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .tape-group i {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-style: normal;
+  }
+
+  .tape:hover .tape-track {
+    animation-play-state: paused;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cairn-card {
+      animation: none;
+    }
+
+    .tape-track {
+      animation: none;
+    }
+  }
+
+  /* Shared section header */
+
+  .split-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem 4rem;
+    margin-bottom: clamp(2.5rem, 5vw, 4.5rem);
+  }
+
+  .split-head h2 {
+    max-width: 14ch;
+    margin-top: 1rem;
+  }
+
+  /* TRACKS */
+
+  .tracks {
+    padding-top: clamp(4rem, 7vw, 6.5rem);
+  }
+
+  .track-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.4rem;
+  }
+
+  .track-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    padding: clamp(1.4rem, 2.5vw, 2.2rem);
+    border: 1.5px solid var(--ink);
+    border-radius: 1.4rem;
+    text-decoration: none;
+    transition: transform var(--normal) var(--ease), box-shadow var(--normal) var(--ease);
+  }
+
+  .track-card:hover {
+    transform: translateY(-6px);
+  }
+
+  .track-card--varde {
+    background: var(--paper-bright);
+    color: var(--ink);
+    box-shadow: 8px 8px 0 var(--paper-3);
+  }
+
+  .track-card--varde:hover {
+    box-shadow: 12px 12px 0 var(--orange);
+  }
+
+  .track-card--tindr {
+    background: var(--pine);
+    color: var(--cream);
+    box-shadow: 8px 8px 0 var(--ink);
+  }
+
+  .track-card--tindr:hover {
+    box-shadow: 12px 12px 0 var(--orange);
+  }
+
+  .track-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.2rem;
+  }
+
+  .track-number {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+  }
+
+  .track-art {
+    position: relative;
+    overflow: hidden;
+    height: clamp(11rem, 24vw, 16rem);
+    margin-bottom: 1.8rem;
+    border-radius: 0.9rem;
+    border: 1px solid var(--line);
+  }
+
+  .track-art svg {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .track-art--varde {
+    background: color-mix(in srgb, var(--ice) 42%, var(--paper-bright));
+    color: var(--ink);
+  }
+
+  .track-art--tindr {
+    background: var(--pine-2);
+    color: var(--cream);
+    border-color: var(--dark-line);
+  }
+
+  .art-label {
+    position: absolute;
+    z-index: 2;
+    padding: 0.28rem 0.5rem;
+    border-radius: 0.35rem;
+    background: var(--paper-bright);
+    color: var(--ink);
+    font-family: var(--font-mono);
+    font-size: 0.56rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .art-label--tl { top: 0.7rem; left: 0.7rem; }
+  .art-label--br { right: 0.7rem; bottom: 0.7rem; }
+
+  .track-card h3 {
+    margin-bottom: 0.6rem;
+    font-size: clamp(3.2rem, 6vw, 5rem);
+    letter-spacing: -0.055em;
+    line-height: 0.85;
+  }
+
+  .track-card--tindr h3 {
+    color: var(--cream);
+  }
+
+  .track-lede {
+    margin-bottom: 0.9rem;
+    font-family: var(--font-display);
+    font-size: clamp(1.3rem, 2vw, 1.65rem);
+    font-style: italic;
+    font-weight: 420;
+    line-height: 1.15;
+  }
+
+  .track-card--varde .track-lede { color: var(--orange-dark); }
+  .track-card--tindr .track-lede { color: var(--lime); }
+
+  .track-body {
+    max-width: 35rem;
+    margin-bottom: 1.8rem;
+    color: var(--muted);
+    font-size: 1rem;
+  }
+
+  .track-card--tindr .track-body {
+    color: var(--cream-muted);
+  }
+
+  .track-card .text-link {
+    align-self: flex-start;
+    margin-top: auto;
+  }
+
+  /* ROUTE */
+
+  .route-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 3rem;
+  }
+
+  .route-intro {
+    align-self: start;
+  }
+
+  .route-intro h2 {
+    margin-top: 1rem;
+    margin-bottom: 1.3rem;
+  }
+
+  .route-intro .lead {
+    margin-bottom: 1.9rem;
+  }
+
+  .route-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--line-strong);
+  }
+
+  .route-row {
+    border-bottom: 1px solid var(--line-strong);
+  }
+
+  .route-link {
+    display: grid;
+    grid-template-columns: 6.2rem 1fr;
+    gap: 0.7rem 1rem;
+    padding: 1.35rem 0.4rem;
+    text-decoration: none;
+    transition: background var(--fast) ease, padding var(--normal) var(--ease);
+  }
+
+  .route-link:hover {
+    background: color-mix(in srgb, var(--paper-bright) 68%, transparent);
+    padding-left: 0.9rem;
+    padding-right: 0.9rem;
+  }
+
+  .route-code {
+    font-family: var(--font-display);
+    font-size: clamp(1.4rem, 2.2vw, 2rem);
+    font-style: italic;
+    font-weight: 440;
+    line-height: 1;
+    color: var(--orange-dark);
+    white-space: nowrap;
+  }
+
+  .route-row--next .route-code {
+    color: var(--ink);
+  }
+
+  .route-main {
+    display: flex;
+    flex-direction: column;
+    gap: 0.32rem;
+    min-width: 0;
+  }
+
+  .route-name {
+    font-family: var(--font-display);
+    font-size: clamp(1.2rem, 2vw, 1.6rem);
+    font-weight: 550;
+    letter-spacing: -0.025em;
+    line-height: 1.1;
+  }
+
+  .route-copy {
+    max-width: 36rem;
+    color: var(--muted);
+    font-size: 0.93rem;
+    line-height: 1.45;
+  }
+
+  .route-state {
+    grid-column: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .route-arrow {
+    font-family: var(--font-mono);
+    font-size: 0.95rem;
+    color: var(--muted);
+    transition: transform var(--fast) var(--ease), color var(--fast) ease;
+  }
+
+  .route-link:hover .route-arrow {
+    color: var(--orange-dark);
+    transform: translate(2px, -2px);
+  }
+
+  /* RULES */
+
+  .rules {
+    position: relative;
+    overflow: hidden;
+    background: var(--ink);
+    color: var(--cream);
+  }
+
+  .rules::before {
+    content: 'VARDE';
+    position: absolute;
+    right: -0.06em;
+    bottom: -0.25em;
+    font-family: var(--font-display);
+    font-size: clamp(10rem, 30vw, 28rem);
+    font-weight: 700;
+    letter-spacing: -0.07em;
+    line-height: 0.8;
+    color: transparent;
+    -webkit-text-stroke: 1px rgba(244, 239, 226, 0.09);
+    pointer-events: none;
+  }
+
+  .rules-grid {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 3rem;
+  }
+
+  .rules-quote blockquote {
+    margin-top: 1.5rem;
+  }
+
+  .rules-quote blockquote p {
+    font-family: var(--font-display);
+    font-size: clamp(2.1rem, 4.2vw, 3.8rem);
+    font-weight: 480;
+    letter-spacing: -0.045em;
+    line-height: 1;
+    color: var(--cream);
+  }
+
+  .rules-quote blockquote em {
+    color: var(--orange);
+    font-weight: 420;
+  }
+
+  .rules-quote footer {
+    margin-top: 1.4rem;
+    max-width: 32rem;
+    color: var(--cream-muted);
+    font-size: 1rem;
+    line-height: 1.55;
+  }
+
+  .rules-note {
+    max-width: 32rem;
+    margin-top: 1.6rem;
+    padding-top: 1.3rem;
+    border-top: 1px solid var(--dark-line);
+    color: var(--cream-muted);
+    font-size: 0.9rem;
+  }
+
+  .rule-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0;
+    border-top: 1px solid var(--dark-line);
+  }
+
+  .rule-list li {
+    display: grid;
+    grid-template-columns: 2.4rem 1fr;
+    gap: 0.2rem 1rem;
+    padding: 1.35rem 0;
+    border-bottom: 1px solid var(--dark-line);
+  }
+
+  .rule-num {
+    grid-row: span 2;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 600;
+    color: var(--orange);
+    padding-top: 0.25rem;
+  }
+
+  .rule-list h3 {
+    font-size: clamp(1.35rem, 2vw, 1.75rem);
+    font-weight: 520;
+    letter-spacing: -0.025em;
+    line-height: 1.1;
+  }
+
+  .rule-list p {
+    max-width: 34rem;
+    margin-top: 0.35rem;
+    color: var(--cream-muted);
+    font-size: 0.93rem;
+    line-height: 1.5;
+  }
+
+  /* INSIDE BENTO */
+
+  .bento {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+  }
+
+  .bento-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    padding: clamp(1.3rem, 2.2vw, 1.9rem);
+    border: 1px solid var(--line-strong);
+    border-radius: 1.2rem;
+    background: var(--paper-bright);
+  }
+
+  .bento-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.2rem;
+  }
+
+  .bento-card h3 {
+    margin-bottom: 0.8rem;
+    font-size: clamp(1.6rem, 2.4vw, 2.25rem);
+  }
+
+  .bento-copy {
+    max-width: 40rem;
+    color: var(--muted);
+    font-size: 0.96rem;
+    line-height: 1.55;
+  }
+
+  .bento--stage {
+    background: var(--paper-2);
+  }
+
+  .stage-flow {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: stretch;
+    gap: 0.55rem;
+    margin-top: 1.6rem;
+  }
+
+  .stage-box {
+    flex: 1 1 9.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    padding: 0.9rem 1rem;
+    border: 1px solid var(--ink);
+    border-radius: 0.7rem;
+    min-width: 0;
+  }
+
+  .stage-label {
+    font-family: var(--font-mono);
+    font-size: 0.58rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    opacity: 0.7;
+  }
+
+  .stage-box strong {
+    font-size: 0.92rem;
+    line-height: 1.25;
+  }
+
+  .stage-box small {
+    font-size: 0.74rem;
+    line-height: 1.3;
+    opacity: 0.75;
+  }
+
+  .stage-box--rust { background: var(--paper-3); color: var(--ink); }
+  .stage-box--dark { background: var(--ink); color: var(--cream); border-color: var(--ink); }
+  .stage-box--orange { background: var(--orange); color: var(--ink); }
+
+  .stage-arrow {
+    display: grid;
+    place-items: center;
+    font-family: var(--font-mono);
+    font-size: 1.15rem;
+    color: var(--orange-dark);
+  }
+
+  .stage-arrow--equals {
+    font-family: var(--font-display);
+    font-size: 1.7rem;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .pipeline {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+  }
+
+  .pipeline li {
+    display: grid;
+    grid-template-columns: 1.9rem 1fr;
+    gap: 0.6rem;
+    padding: 0.85rem 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .pipeline li > span {
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    font-weight: 600;
+    color: var(--orange-dark);
+    padding-top: 0.22rem;
+  }
+
+  .pipeline strong {
+    font-size: 0.98rem;
+  }
+
+  .pipeline p {
+    margin-top: 0.18rem;
+    color: var(--muted);
+    font-size: 0.85rem;
+    line-height: 1.45;
+  }
+
+  .bento-card--orange {
+    justify-content: space-between;
+    gap: 1.5rem;
+    background: var(--orange);
+    border-color: var(--ink);
+    color: var(--ink);
+  }
+
+  .bento-big {
+    font-family: var(--font-display);
+    font-size: clamp(3.2rem, 6vw, 5rem);
+    font-weight: 600;
+    letter-spacing: -0.06em;
+    line-height: 0.85;
+  }
+
+  .bento-card--orange p {
+    font-size: 1rem;
+    line-height: 1.4;
+  }
+
+  .bento-foot {
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    opacity: 0.72;
+  }
+
+  .chip-list {
+    list-style: none;
+    margin: 0.4rem 0 1.3rem;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+
+  .chip-list li {
+    padding: 0.32rem 0.62rem;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-pill);
+    background: var(--paper);
+    font-family: var(--font-mono);
+    font-size: 0.63rem;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+  }
+
+  .bento-note {
+    color: var(--muted);
+    font-size: 0.85rem;
+    line-height: 1.5;
+  }
+
+  .bento-card--packages {
+    background: var(--ice);
+  }
+
+  .package-list {
+    display: grid;
+    gap: 0.4rem;
+    margin-top: 1.4rem;
+  }
+
+  .package-list span {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.55rem 0.7rem;
+    border: 1px solid rgba(17, 35, 29, 0.28);
+    border-radius: 0.45rem;
+    background: color-mix(in srgb, var(--paper-bright) 54%, transparent);
+    font-family: var(--font-mono);
+    font-size: 0.67rem;
+    font-weight: 500;
+    letter-spacing: 0.03em;
+  }
+
+  .package-list i {
+    width: 0.45rem;
+    height: 0.45rem;
+    border-radius: 50%;
+    background: var(--orange-dark);
+  }
+
+  .diff-rows {
+    display: grid;
+    gap: 0.5rem;
+    margin: 0.5rem 0 1.2rem;
+  }
+
+  .diff-rows div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.6rem 0.75rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 0.45rem;
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+  }
+
+  .diff-rows b {
+    color: var(--orange-dark);
+    font-weight: 600;
+  }
+
+  /* TINDR TEASER */
+
+  .tindr-teaser {
+    position: relative;
+    overflow: hidden;
+    background: var(--pine);
+    color: var(--cream);
+  }
+
+  .teaser-contours {
+    position: absolute;
+    inset: 0;
+    opacity: 0.9;
+  }
+
+  .teaser-grid {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 3rem;
+    align-items: center;
+  }
+
+  .teaser-copy,
+  .os-visual {
+    min-width: 0;
+  }
+
+  .teaser-copy h2 {
+    margin-top: 1rem;
+    margin-bottom: 1.3rem;
+    color: var(--cream);
+  }
+
+  .teaser-copy h2 em {
+    color: var(--orange-bright, #ff7a4d);
+  }
+
+  .teaser-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+    margin: 2rem 0;
+    padding: 1.2rem 0;
+    border-top: 1px solid var(--dark-line);
+    border-bottom: 1px solid var(--dark-line);
+  }
+
+  .teaser-stats dt {
+    font-family: var(--font-mono);
+    font-size: 0.58rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--cream-muted);
+  }
+
+  .teaser-stats dd {
+    margin-top: 0.35rem;
+    font-family: var(--font-mono);
+    font-size: clamp(0.72rem, 1.2vw, 0.86rem);
+    font-weight: 600;
+  }
+
+  .teaser-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.8rem;
+  }
+
+  .os-visual {
+    position: relative;
+    min-height: 34rem;
+    padding: 2rem 0 3rem;
+  }
+
+  .boot-window {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 76%;
+    overflow: hidden;
+    border: 1.5px solid var(--dark-line);
+    border-radius: 1rem;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.3);
+    transform: rotate(-3deg);
+  }
+
+  .boot-sky {
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: 4 / 3;
+    padding: 1.5rem;
+    background: linear-gradient(180deg, #173b33 0%, #0e2a23 55%, #091b17 100%);
+    text-align: center;
+  }
+
+  .boot-mark {
+    width: 4.4rem;
+    margin: 1.4rem auto 0.7rem;
+    color: var(--cream);
+  }
+
+  .boot-name {
+    font-family: var(--font-sans);
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: -0.04em;
+    line-height: 1;
+    color: var(--cream);
+  }
+
+  .boot-sub {
+    margin-top: 0.35rem;
+    font-family: var(--font-mono);
+    font-size: 0.46rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--cream-muted);
+  }
+
+  .boot-ridges {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    height: 48%;
+  }
+
+  .os-card {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    z-index: 2;
+    width: 74%;
+    overflow: hidden;
+    border: 1.5px solid var(--ink);
+    border-radius: 0.9rem;
+    background: var(--paper-bright);
+    color: var(--ink);
+    box-shadow: 8px 8px 0 var(--orange);
+    transform: rotate(2.5deg);
+  }
+
+  .os-card-bar {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    padding: 0.65rem 0.85rem;
+    border-bottom: 1px solid var(--line);
+    background: var(--paper-2);
+    font-family: var(--font-mono);
+    font-size: 0.55rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .os-dots {
+    display: flex;
+    gap: 0.25rem;
+  }
+
+  .os-dots i {
+    width: 0.42rem;
+    height: 0.42rem;
+    border-radius: 50%;
+    background: var(--ink);
+    opacity: 0.35;
+  }
+
+  .os-dots i:first-child { background: var(--orange); opacity: 1; }
+
+  .os-card-body {
+    padding: 1.2rem;
+  }
+
+  .os-card-title {
+    margin: 0.85rem 0 1rem;
+    font-family: var(--font-display);
+    font-size: clamp(1.45rem, 2.7vw, 2rem);
+    font-weight: 560;
+    letter-spacing: -0.04em;
+    line-height: 0.98;
+  }
+
+  .os-card-title em {
+    font-weight: 420;
+    color: var(--orange-dark);
+  }
+
+  .os-card ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .os-card li {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.52rem 0;
+    border-bottom: 1px solid var(--line);
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+  }
+
+  .os-card li span {
+    font-weight: 600;
+  }
+
+  .os-card li b {
+    font-weight: 400;
+    color: var(--muted);
+  }
+
+  .os-chip {
+    position: absolute;
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    padding: 0.65rem 0.85rem;
+    border: 1.5px solid var(--ink);
+    border-radius: 0.55rem;
+    background: var(--cream);
+    color: var(--ink);
+    font-family: var(--font-mono);
+    font-size: 0.56rem;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    line-height: 1.25;
+    box-shadow: 4px 4px 0 var(--ink);
+  }
+
+  .os-chip span {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .os-chip--top {
+    top: 1rem;
+    right: 0.4rem;
+    transform: rotate(3deg);
+  }
+
+  .os-chip--bottom {
+    left: -0.4rem;
+    bottom: 3.2rem;
+    background: var(--lime);
+    transform: rotate(-3deg);
+  }
+
+  /* FIELD GUIDE */
+
+  .guide-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+  }
+
+  .guide-card {
+    display: flex;
+    flex-direction: column;
+    min-height: 18rem;
+    padding: 1.5rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 1.1rem;
+    background: var(--paper-bright);
+    text-decoration: none;
+    transition: transform var(--normal) var(--ease), box-shadow var(--normal) var(--ease);
+  }
+
+  .guide-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 6px 6px 0 var(--ink);
+  }
+
+  .guide-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 2.2rem;
+  }
+
+  .guide-number {
+    font-family: var(--font-display);
+    font-size: 1.8rem;
+    font-style: italic;
+    font-weight: 440;
+    color: var(--orange-dark);
+    line-height: 1;
+  }
+
+  .guide-card h3 {
+    margin-bottom: 0.7rem;
+    font-size: clamp(1.6rem, 2.4vw, 2.1rem);
+  }
+
+  .guide-card p {
+    margin-bottom: 1.5rem;
+    color: var(--muted);
+    font-size: 0.94rem;
+    line-height: 1.55;
+  }
+
+  .guide-card .text-link {
+    align-self: flex-start;
+    margin-top: auto;
+  }
+
+  /* CLOSE */
+
+  .close {
+    position: relative;
+    overflow: hidden;
+    background: var(--orange);
+    color: var(--ink);
+  }
+
+  .close-ghost {
+    position: absolute;
+    right: -0.05em;
+    bottom: -0.28em;
+    font-family: var(--font-display);
+    font-size: clamp(12rem, 34vw, 32rem);
+    font-weight: 650;
+    letter-spacing: -0.08em;
+    line-height: 0.8;
+    color: transparent;
+    -webkit-text-stroke: 1.5px rgba(17, 35, 29, 0.2);
+    pointer-events: none;
+  }
+
+  .close-inner {
+    position: relative;
+    z-index: 1;
+  }
+
+  .close h2 {
+    max-width: 21ch;
+    margin-top: 1.2rem;
+    font-size: clamp(2.8rem, 6.5vw, 6.2rem);
+  }
+
+  .close-lead {
+    max-width: 38rem;
+    margin-top: 1.5rem;
+    font-size: clamp(1.05rem, 1.4vw, 1.22rem);
+    line-height: 1.5;
+  }
+
+  .close-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.8rem;
+    margin-top: 2rem;
+  }
+
+  @media (min-width: 700px) {
+    .route-link {
+      grid-template-columns: 6.4rem 1fr auto;
+      align-items: center;
+    }
+
+    .route-state {
+      grid-column: auto;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 0.6rem;
+    }
+
+    .route-arrow {
+      display: none;
+    }
+
+    .guide-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .bento {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .bento-card--wide {
+      grid-column: 1 / -1;
+    }
+
+    .bento-card--pipeline {
+      grid-row: span 2;
+    }
+  }
+
+  @media (min-width: 900px) {
+    .split-head {
+      grid-template-columns: 1.05fr 0.95fr;
+      align-items: end;
+    }
+
+    .track-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.6rem;
+    }
+
+    .route-grid {
+      grid-template-columns: 0.8fr 1.2fr;
+      gap: clamp(3rem, 7vw, 7rem);
+      align-items: start;
+    }
+
+    .route-intro {
+      position: sticky;
+      top: calc(var(--header-height) + 2rem);
+    }
+
+    .rules-grid {
+      grid-template-columns: 0.9fr 1.1fr;
+      gap: clamp(3rem, 6vw, 6rem);
+    }
+
+    .bento {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .bento-card--wide {
+      grid-column: span 2;
+    }
+
+    .bento-card--pipeline {
+      grid-row: span 2;
+    }
+
+    .bento-card--orange {
+      grid-column: span 1;
+    }
+
+    .bento-card--tools {
+      grid-column: span 1;
+    }
+
+    .bento-card--packages {
+      grid-column: span 1;
+    }
+
+    .bento-card--diff {
+      grid-column: span 2;
+    }
+  }
+
+  @media (min-width: 980px) {
+    .hero-grid {
+      grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+      align-items: center;
+      gap: clamp(1.5rem, 3vw, 3rem);
+    }
+
+    .hero-art {
+      margin-top: 1.5rem;
+    }
+
+    .teaser-grid {
+      grid-template-columns: 1fr 1fr;
+      gap: clamp(2.5rem, 5vw, 5rem);
+    }
+  }
+
+  @media (max-width: 699px) {
+    .bento-card--wide .stage-flow {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .stage-arrow {
+      display: none;
+    }
+
+    .stage-arrow--equals {
+      display: none;
+    }
+
+    .cairn-card {
+      width: 7.2rem;
+      left: -0.2rem;
+    }
+
+    .stamp2 {
+      width: 6.8rem;
+      right: -0.2rem;
+      bottom: 4rem;
+    }
+
+    .os-visual {
+      min-height: 30rem;
+    }
+  }
+</style>

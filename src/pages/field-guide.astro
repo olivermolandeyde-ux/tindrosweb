@@ -1,0 +1,1124 @@
+---
+// SPDX-License-Identifier: Apache-2.0
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ContourField from '../components/ContourField.astro';
+import { GLOSSARY, DOC_MAP } from '../data/glossary';
+
+const contents = [
+  { index: '01', label: 'The short version', href: '#short' },
+  { index: '02', label: 'What a compiler does', href: '#compiler' },
+  { index: '03', label: 'What self-hosting means', href: '#self-hosting' },
+  { index: '04', label: 'Pocket glossary', href: '#glossary' },
+  { index: '05', label: 'How to read the marks', href: '#marks' },
+  { index: '06', label: 'The document map', href: '#documents' },
+];
+
+const shortCards = [
+  {
+    number: '01',
+    title: 'A programming language is how people give a computer instructions.',
+    body: 'You write the instructions as text. A program called a compiler turns that text into something the machine can run. Varde is the language made for Tindr. You use it to build both apps and services.',
+  },
+  {
+    number: '02',
+    title: 'A compiler is the translator.',
+    body: 'It reads Varde source code, checks that it makes sense, and writes the finished code. Since V10, Varde’s compiler is written in Varde itself. That is a big proof of maturity.',
+  },
+  {
+    number: '03',
+    title: 'Self-hosting is proof that the language can carry weight.',
+    body: 'The Varde compiler is a large, demanding program written in Varde. It can compile its own source code. Stage 2 and stage 3 are then identical, byte for byte. No hand-waving: the evidence is a clean build.',
+  },
+];
+
+const compilerStops = [
+  {
+    number: '01',
+    title: 'Lexer',
+    metaphor: 'Sorting word cards.',
+    body: 'It splits the text into words and symbols such as fn, main and (. Nothing is judged yet. It just makes neat piles.',
+  },
+  {
+    number: '02',
+    title: 'Parser & AST',
+    metaphor: 'Finding the parts of a sentence.',
+    body: 'The parser reads the piles and finds the structure of the program. The result is a tree, called the AST, short for abstract syntax tree.',
+  },
+  {
+    number: '03',
+    title: 'Type check',
+    metaphor: 'Checking that the pieces fit.',
+    body: 'It finds out what each name means and what type each value has. A number cannot be added to a piece of text by accident.',
+  },
+  {
+    number: '04',
+    title: 'Backend',
+    metaphor: 'Printing the final recipe.',
+    body: 'The last part writes finished machine code, or WebAssembly: a compact and safe format that Tindr runs.',
+  },
+];
+
+const stageCards = [
+  { code: 'Stage 0', title: 'The old Rust compiler', text: 'The starting point. It builds stage 1.' },
+  { code: 'Stage 1', title: 'The Varde compiler', text: 'The first compiler written in Varde. It builds stage 2.' },
+  { code: 'Stage 2', title: 'The Varde compiler, again', text: 'Built by stage 1. It builds stage 3.' },
+  { code: 'Stage 3', title: 'The second Varde compiler', text: 'Compared with stage 2. They must be identical, byte for byte.' },
+];
+---
+
+<BaseLayout
+  title="Field guide — start here"
+  description="A plain-language guide to Varde and Tindr: what a compiler is, what self-hosting means, a pocket glossary, how to read the project labels, and where the documents live."
+>
+  <!-- HERO -->
+  <section class="guide-hero" aria-labelledby="guide-title">
+    <div class="hero-lines" aria-hidden="true"><ContourField /></div>
+    <div class="shell hero-grid">
+      <div class="hero-copy">
+        <p class="eyebrow">04 · The field guide</p>
+        <h1 id="guide-title">Start here.<br /><em>No IT degree needed.</em></h1>
+        <p class="hero-lead">
+          Varde and Tindr use a lot of small words: compiler, self-hosting, lexer, Weave. This page
+          explains them in plain language. Read it once, then go as deep as you like.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn--ink" href="#short">
+            Read the short version
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M9 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5" /></svg>
+          </a>
+          <a class="btn btn--ghost" href="#glossary">Jump to the glossary</a>
+        </div>
+      </div>
+
+      <aside class="index-card" aria-label="Contents">
+        <div class="index-top">
+          <span class="mono">Contents</span>
+          <span class="mono">Guide / 01</span>
+        </div>
+        <ol class="index-list">
+          {contents.map((item) => (
+            <li>
+              <a href={item.href}>
+                <span class="index-num">{item.index}</span>
+                <span class="index-label">{item.label}</span>
+                <span class="index-arrow" aria-hidden="true">↓</span>
+              </a>
+            </li>
+          ))}
+        </ol>
+        <div class="index-stamp" aria-hidden="true">
+          <span>Read</span>
+          <strong>01</strong>
+          <small>field guide</small>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- SHORT VERSION -->
+  <section class="section" id="short" aria-labelledby="short-title">
+    <div class="shell">
+      <header class="split-head reveal">
+        <div>
+          <p class="eyebrow">01 · The short version</p>
+          <h2 id="short-title">Three ideas hold the whole <em>project.</em></h2>
+        </div>
+        <p class="lead">
+          If you only read one section, read this one. Everything else on this site builds on these
+          three ideas.
+        </p>
+      </header>
+
+      <div class="short-grid">
+        {shortCards.map((card) => (
+          <article class="short-card reveal">
+            <span class="short-number">{card.number}</span>
+            <h3>{card.title}</h3>
+            <p>{card.body}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- COMPILER -->
+  <section class="section section--paper-2" id="compiler" aria-labelledby="compiler-title">
+    <div class="shell">
+      <header class="split-head reveal">
+        <div>
+          <p class="eyebrow">02 · What a compiler does</p>
+          <h2 id="compiler-title">Four stops from text to <em>code.</em></h2>
+        </div>
+        <p class="lead">
+          A compiler is the program that translates source code into something the machine can run.
+          Think of it as a careful translator with four desks. Each desk has one job.
+        </p>
+      </header>
+
+      <ol class="stops">
+        {compilerStops.map((stop) => (
+          <li class="mini-stop reveal">
+            <div class="mini-top">
+              <span class="mini-num">{stop.number}</span>
+              <span class="mini-metaphor">{stop.metaphor}</span>
+            </div>
+            <h3>{stop.title}</h3>
+            <p>{stop.body}</p>
+          </li>
+        ))}
+      </ol>
+
+      <div class="compiler-note reveal">
+        <span class="tag">Why the order matters</span>
+        <p>
+          Each desk hands its work to the next. A mistake caught at the type check never reaches the
+          backend. And when Varde replaced the old Rust compiler in V10, every desk had to give the
+          same answer as before on the same files. That is a differential test.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SELF-HOSTING -->
+  <section class="section section--pine dark" id="self-hosting" aria-labelledby="self-title">
+    <div class="shell">
+      <header class="split-head reveal">
+        <div>
+          <p class="eyebrow">03 · What self-hosting means</p>
+          <h2 id="self-title">The compiler builds <em>itself.</em></h2>
+        </div>
+        <p class="lead">
+          Self-hosting means that a language’s compiler is written in the language itself and can
+          compile its own source code. It is the proof that the language is mature enough for a
+          large, demanding program.
+        </p>
+      </header>
+
+      <div class="stage-flow">
+        {stageCards.map((stage) => (
+          <article class="stage-step reveal">
+            <span class="stage-code">{stage.code}</span>
+            <h3>{stage.title}</h3>
+            <p>{stage.text}</p>
+          </article>
+        ))}
+      </div>
+
+      <div class="equation reveal">
+        <div class="eq-left">
+          <span class="mono">The moment of proof</span>
+          <p>Stage 2 <span>=</span> Stage 3</p>
+        </div>
+        <div class="eq-right">
+          <p>
+            Stage 2 is built by stage 1. Stage 3 is built by stage 2. If the two results are
+            identical, byte for byte, then the compiler can reproduce itself without the old Rust
+            compiler. That is what <code>just bootstrap</code> checks from a clean copy of the code.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- GLOSSARY -->
+  <section class="section" id="glossary" aria-labelledby="glossary-title">
+    <div class="shell">
+      <header class="split-head reveal">
+        <div>
+          <p class="eyebrow">04 · Pocket glossary</p>
+          <h2 id="glossary-title">Small words, <em>clearly explained.</em></h2>
+        </div>
+        <p class="lead">
+          {GLOSSARY.length} words you will meet on this site. Search for one, or read them all. No
+          question is too basic.
+        </p>
+      </header>
+
+      <div class="glossary-tools reveal">
+        <label class="search-wrap" for="glossary-search">
+          <span class="search-icon" aria-hidden="true">⌕</span>
+          <span class="visually-hidden">Search the glossary</span>
+          <input
+            id="glossary-search"
+            type="search"
+            placeholder="Search e.g. Weave or compiler"
+            autocomplete="off"
+            data-glossary-search
+          />
+        </label>
+        <p class="glossary-count" aria-live="polite">
+          Showing <strong data-glossary-count>{GLOSSARY.length}</strong> of {GLOSSARY.length} words
+        </p>
+      </div>
+
+      <div class="glossary-grid">
+        {GLOSSARY.map((item) => (
+          <article
+            class="gloss-card reveal"
+            data-glossary-item
+            data-search={`${item.term} ${item.short} ${item.body} ${item.tag}`.toLowerCase()}
+          >
+            <div class="gloss-top">
+              <span class:list={['gloss-tag', `gloss-tag--${item.tag.toLowerCase()}`]}>{item.tag}</span>
+              <span class="gloss-plus" aria-hidden="true">+</span>
+            </div>
+            <h3>{item.term}</h3>
+            <p class="gloss-short">{item.short}</p>
+            <p class="gloss-body">{item.body}</p>
+          </article>
+        ))}
+      </div>
+
+      <p class="glossary-empty" data-glossary-empty hidden>
+        No word matches that search. Try “compiler”, “Stage 2” or “Weave”.
+      </p>
+    </div>
+  </section>
+
+  <!-- MARKS -->
+  <section class="section section--paper-2" id="marks" aria-labelledby="marks-title">
+    <div class="shell">
+      <header class="split-head reveal">
+        <div>
+          <p class="eyebrow">05 · How to read the marks</p>
+          <h2 id="marks-title">A hope is never written as a <em>fact.</em></h2>
+        </div>
+        <p class="lead">
+          Everything in the project has one of three labels. It keeps plans, decisions and open
+          questions from blurring together.
+        </p>
+      </header>
+
+      <div class="marks-grid">
+        <article class="mark-card mark-card--decided reveal">
+          <span class="mark-chip">● Decided</span>
+          <h3>Written down, and settled.</h3>
+          <p>Set in AGENTS.md, docs/decisions.md or an approved milestone plan. It changes only with a new written decision.</p>
+          <span class="mark-example">Example: D172 — the developer tools stay in Rust.</span>
+        </article>
+        <article class="mark-card mark-card--planned reveal">
+          <span class="mark-chip">◐ Planned goal</span>
+          <h3>A goal, not a design.</h3>
+          <p>Oliver has set the goal, but the technical details are not decided. They are written in a milestone plan when work starts.</p>
+          <span class="mark-example">Example: V14 is next; the IDE details are still open.</span>
+        </article>
+        <article class="mark-card mark-card--open reveal">
+          <span class="mark-chip">○ Open question</span>
+          <h3>Not decided yet.</h3>
+          <p>An open question must be answered before work that depends on it can start. It stays visible in the roadmap.</p>
+          <span class="mark-example">Example: what happens to older #versjon N code at the first language break?</span>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- DOCUMENTS -->
+  <section class="section" id="documents" aria-labelledby="docs-title">
+    <div class="shell">
+      <header class="split-head reveal">
+        <div>
+          <p class="eyebrow">06 · The document map</p>
+          <h2 id="docs-title">Where everything <em>lives.</em></h2>
+        </div>
+        <p class="lead">
+          The project keeps its plans, decisions, evidence and gaps in separate documents. If you
+          want to go beyond this site, here is where to look.
+        </p>
+      </header>
+
+      <div class="doc-list">
+        {DOC_MAP.map((doc) => (
+          <div class="doc-row reveal">
+            <code>{doc.file}</code>
+            <p>{doc.about}</p>
+          </div>
+        ))}
+      </div>
+
+      <div class="doc-note reveal">
+        <span class="tag">Start with these three</span>
+        <p>
+          New to the project? Read <strong>AGENTS.md</strong> for the rules, then <strong>docs/STATE.md</strong> for where we are now, then <strong>docs/ROADMAP.md</strong> for where we are going.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="section section--orange guide-cta" aria-labelledby="guide-cta-title">
+    <div class="shell cta-grid reveal">
+      <div>
+        <p class="eyebrow">You know the words</p>
+        <h2 id="guide-cta-title">Now follow the <em>work.</em></h2>
+      </div>
+      <div>
+        <p class="cta-lead">
+          See what is delivered, what is next, and what is still an open question. Every marker has
+          a reason.
+        </p>
+        <div class="cta-actions">
+          <a class="btn btn--ink" href="/roadmap">
+            Read the roadmap
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M9 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5" /></svg>
+          </a>
+          <a class="btn btn--ghost" href="/varde">Explore Varde</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const search = document.querySelector<HTMLInputElement>('[data-glossary-search]');
+  const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-glossary-item]'));
+  const count = document.querySelector<HTMLElement>('[data-glossary-count]');
+  const empty = document.querySelector<HTMLElement>('[data-glossary-empty]');
+
+  if (search) {
+    const update = () => {
+      const query = search.value.trim().toLowerCase();
+      let visible = 0;
+      for (const card of cards) {
+        const haystack = card.dataset.search ?? card.textContent?.toLowerCase() ?? '';
+        const match = query === '' || haystack.includes(query);
+        card.hidden = !match;
+        if (match) visible += 1;
+      }
+      if (count) count.textContent = String(visible);
+      if (empty) empty.hidden = visible !== 0;
+    };
+
+    search.addEventListener('input', update);
+  }
+</script>
+
+<style>
+  /* HERO */
+
+  .guide-hero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background: var(--paper);
+    border-bottom: 1px solid var(--line-strong);
+  }
+
+  .hero-lines {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    opacity: 0.85;
+    mask-image: linear-gradient(90deg, transparent 0%, black 40%, black 100%);
+  }
+
+  .hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.5rem;
+    padding-top: clamp(2.75rem, 6vw, 5rem);
+    padding-bottom: clamp(3rem, 6vw, 5rem);
+  }
+
+  .hero-copy {
+    min-width: 0;
+  }
+
+  .hero-copy h1 {
+    margin-top: 1.2rem;
+    font-size: clamp(3.4rem, 8vw, 7.4rem);
+    line-height: 0.86;
+  }
+
+  .hero-copy h1 em {
+    display: inline-block;
+    margin-top: 0.15em;
+    color: var(--orange-dark);
+    font-size: 0.62em;
+    line-height: 1;
+  }
+
+  .hero-lead {
+    max-width: 36rem;
+    margin-top: 1.6rem;
+    color: var(--ink-2);
+    font-size: clamp(1.06rem, 1.4vw, 1.22rem);
+    line-height: 1.58;
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1.8rem;
+  }
+
+  .index-card {
+    position: relative;
+    align-self: center;
+    width: min(100%, 26rem);
+    margin-inline: auto;
+    padding: 1.1rem 1.1rem 1.3rem;
+    border: 1.5px solid var(--ink);
+    border-radius: 0.9rem;
+    background: var(--paper-bright);
+    box-shadow: 9px 9px 0 var(--ink);
+    transform: rotate(-1.5deg);
+  }
+
+  .index-top {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-bottom: 0.8rem;
+    border-bottom: 1.5px solid var(--ink);
+    font-size: 0.6rem;
+    font-weight: 600;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+  }
+
+  .index-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .index-list li {
+    border-bottom: 1px solid var(--line);
+  }
+
+  .index-list a {
+    display: grid;
+    grid-template-columns: 2rem 1fr auto;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.8rem 0.2rem;
+    color: var(--ink);
+    text-decoration: none;
+    transition: padding var(--fast) var(--ease), color var(--fast) ease;
+  }
+
+  .index-list a:hover {
+    padding-left: 0.55rem;
+    color: var(--orange-dark);
+  }
+
+  .index-num {
+    font-family: var(--font-mono);
+    font-size: 0.58rem;
+    font-weight: 600;
+    color: var(--orange-dark);
+  }
+
+  .index-label {
+    font-family: var(--font-display);
+    font-size: 1.2rem;
+    font-weight: 540;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+
+  .index-arrow {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--muted);
+  }
+
+  .index-stamp {
+    position: absolute;
+    right: -1rem;
+    bottom: -1.5rem;
+    display: grid;
+    justify-items: center;
+    width: 5.5rem;
+    height: 5.5rem;
+    align-content: center;
+    border: 1.5px solid var(--ink);
+    border-radius: 50%;
+    background: var(--orange);
+    color: var(--ink);
+    font-family: var(--font-mono);
+    line-height: 1.1;
+    text-transform: uppercase;
+    transform: rotate(8deg);
+  }
+
+  .index-stamp span,
+  .index-stamp small {
+    font-size: 0.48rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+  }
+
+  .index-stamp strong {
+    font-family: var(--font-display);
+    font-size: 1.6rem;
+    font-weight: 600;
+    line-height: 1;
+  }
+
+  /* Shared */
+
+  .split-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem 4rem;
+    margin-bottom: clamp(2.5rem, 5vw, 4rem);
+  }
+
+  .split-head h2 {
+    max-width: 14ch;
+    margin-top: 1rem;
+  }
+
+  /* SHORT */
+
+  .short-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+  }
+
+  .short-card {
+    display: flex;
+    flex-direction: column;
+    padding: 1.5rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 1.1rem;
+    background: var(--paper-bright);
+  }
+
+  .short-number {
+    display: block;
+    margin-bottom: 2.5rem;
+    font-family: var(--font-display);
+    font-size: 2.2rem;
+    font-style: italic;
+    font-weight: 440;
+    color: var(--orange-dark);
+    line-height: 1;
+  }
+
+  .short-card h3 {
+    margin-bottom: 0.8rem;
+    font-size: clamp(1.5rem, 2.3vw, 2rem);
+    line-height: 1.08;
+  }
+
+  .short-card p {
+    color: var(--muted);
+    font-size: 0.95rem;
+    line-height: 1.6;
+  }
+
+  /* COMPILER */
+
+  .stops {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+  }
+
+  .mini-stop {
+    position: relative;
+    padding: 1.4rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 1rem;
+    background: var(--paper-bright);
+  }
+
+  .mini-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 2.2rem;
+  }
+
+  .mini-num {
+    font-family: var(--font-display);
+    font-size: 2rem;
+    font-style: italic;
+    font-weight: 440;
+    line-height: 1;
+    color: var(--orange-dark);
+  }
+
+  .mini-metaphor {
+    font-family: var(--font-mono);
+    font-size: 0.56rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-align: right;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .mini-stop h3 {
+    margin-bottom: 0.55rem;
+    font-size: clamp(1.5rem, 2.2vw, 1.95rem);
+  }
+
+  .mini-stop p {
+    color: var(--muted);
+    font-size: 0.93rem;
+    line-height: 1.55;
+  }
+
+  .compiler-note {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 0.8rem 1.4rem;
+    margin-top: 1.2rem;
+    padding: 1.2rem 1.3rem;
+    border: 1px dashed var(--line-strong);
+    border-radius: 0.9rem;
+  }
+
+  .compiler-note p {
+    flex: 1 1 24rem;
+    color: var(--muted);
+    font-size: 0.92rem;
+    line-height: 1.55;
+  }
+
+  /* SELF-HOSTING */
+
+  .stage-flow {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1px;
+    overflow: hidden;
+    border: 1px solid var(--dark-line);
+    border-radius: 1rem;
+    background: var(--dark-line);
+  }
+
+  .stage-step {
+    padding: 1.3rem;
+    background: var(--pine);
+  }
+
+  .stage-code {
+    display: inline-block;
+    margin-bottom: 1.6rem;
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    font-weight: 600;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--orange-bright, #ff7a4d);
+  }
+
+  .stage-step h3 {
+    margin-bottom: 0.4rem;
+    color: var(--cream);
+    font-size: clamp(1.35rem, 2vw, 1.7rem);
+  }
+
+  .stage-step p {
+    color: var(--cream-muted);
+    font-size: 0.9rem;
+    line-height: 1.5;
+  }
+
+  .equation {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+    margin-top: 1.2rem;
+    padding: 1.5rem;
+    border: 1px solid var(--lime);
+    border-radius: 1rem;
+    background: rgba(221, 229, 111, 0.08);
+  }
+
+  .eq-left .mono {
+    font-size: 0.6rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--lime);
+  }
+
+  .eq-left p {
+    margin-top: 0.5rem;
+    font-family: var(--font-display);
+    font-size: clamp(2.4rem, 5vw, 4.2rem);
+    font-weight: 530;
+    letter-spacing: -0.055em;
+    line-height: 0.9;
+    color: var(--cream);
+  }
+
+  .eq-left p span {
+    color: var(--lime);
+  }
+
+  .eq-right p {
+    color: var(--cream-muted);
+    font-size: 0.95rem;
+    line-height: 1.6;
+  }
+
+  .eq-right code {
+    font-family: var(--font-mono);
+    font-size: 0.82em;
+    color: var(--lime);
+  }
+
+  /* GLOSSARY */
+
+  .glossary-tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.9rem 1.5rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .search-wrap {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    flex: 1 1 20rem;
+    max-width: 34rem;
+    padding: 0 0.95rem;
+    border: 1.5px solid var(--ink);
+    border-radius: var(--radius-pill);
+    background: var(--paper-bright);
+    transition: box-shadow var(--fast) ease;
+  }
+
+  .search-wrap:focus-within {
+    box-shadow: 4px 4px 0 var(--ink);
+  }
+
+  .search-icon {
+    flex: none;
+    font-size: 1.05rem;
+    line-height: 1;
+  }
+
+  .search-wrap input {
+    width: 100%;
+    min-height: 2.9rem;
+    border: 0;
+    background: transparent;
+    color: var(--ink);
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    outline: none;
+  }
+
+  .search-wrap input::placeholder {
+    color: var(--muted);
+    opacity: 0.85;
+  }
+
+  .glossary-count {
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .glossary-count strong {
+    color: var(--ink);
+  }
+
+  .glossary-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+  }
+
+  .gloss-card {
+    display: flex;
+    flex-direction: column;
+    padding: 1.4rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 1rem;
+    background: var(--paper-bright);
+  }
+
+  .gloss-card[hidden] {
+    display: none;
+  }
+
+  .gloss-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .gloss-tag {
+    padding: 0.24rem 0.52rem;
+    border-radius: 0.3rem;
+    font-family: var(--font-mono);
+    font-size: 0.54rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .gloss-tag--compiler { background: color-mix(in srgb, var(--ice) 80%, var(--paper-bright)); color: var(--ink); }
+  .gloss-tag--process { background: var(--lime); color: var(--ink); }
+  .gloss-tag--varde { background: var(--orange); color: var(--ink); }
+  .gloss-tag--tindr { background: var(--ink); color: var(--cream); }
+
+  .gloss-plus {
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+  }
+
+  .gloss-card h3 {
+    margin-bottom: 0.4rem;
+    font-size: clamp(1.65rem, 2.6vw, 2.15rem);
+  }
+
+  .gloss-short {
+    margin-bottom: 0.7rem;
+    font-family: var(--font-display);
+    font-size: 1.08rem;
+    font-style: italic;
+    font-weight: 430;
+    line-height: 1.3;
+    color: var(--orange-dark);
+  }
+
+  .gloss-body {
+    color: var(--muted);
+    font-size: 0.9rem;
+    line-height: 1.55;
+  }
+
+  .glossary-empty {
+    margin-top: 1.2rem;
+    padding: 1.5rem;
+    border: 1px dashed var(--line-strong);
+    border-radius: 0.9rem;
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+
+  /* MARKS */
+
+  .marks-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+  }
+
+  .mark-card {
+    display: flex;
+    flex-direction: column;
+    padding: 1.5rem;
+    border-radius: 1rem;
+    border: 1px solid var(--line-strong);
+  }
+
+  .mark-card--decided { background: var(--ink); color: var(--cream); border-color: var(--ink); }
+  .mark-card--planned { background: var(--orange); color: var(--ink); border-color: var(--ink); }
+  .mark-card--open { background: var(--paper-bright); color: var(--ink); }
+
+  .mark-chip {
+    align-self: flex-start;
+    margin-bottom: 2rem;
+    padding: 0.3rem 0.6rem;
+    border: 1px solid currentColor;
+    border-radius: var(--radius-pill);
+    font-family: var(--font-mono);
+    font-size: 0.58rem;
+    font-weight: 600;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+  }
+
+  .mark-card h3 {
+    margin-bottom: 0.6rem;
+    font-size: clamp(1.55rem, 2.4vw, 2rem);
+  }
+
+  .mark-card p {
+    font-size: 0.92rem;
+    line-height: 1.55;
+  }
+
+  .mark-card--decided p { color: var(--cream-muted); }
+  .mark-card--planned p { color: var(--ink-2); }
+  .mark-card--open p { color: var(--muted); }
+
+  .mark-example {
+    margin-top: 1.3rem;
+    padding-top: 0.8rem;
+    border-top: 1px solid color-mix(in srgb, currentColor 25%, transparent);
+    font-family: var(--font-mono);
+    font-size: 0.58rem;
+    line-height: 1.5;
+    opacity: 0.8;
+  }
+
+  /* DOCUMENTS */
+
+  .doc-list {
+    border-top: 1px solid var(--line-strong);
+  }
+
+  .doc-row {
+    display: grid;
+    gap: 0.35rem 1.5rem;
+    padding: 1rem 0;
+    border-bottom: 1px solid var(--line-strong);
+  }
+
+  .doc-row code {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 600;
+    line-height: 1.5;
+    color: var(--orange-dark);
+  }
+
+  .doc-row p {
+    color: var(--muted);
+    font-size: 0.92rem;
+    line-height: 1.5;
+  }
+
+  .doc-note {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 0.8rem 1.4rem;
+    margin-top: 1.4rem;
+    padding: 1.2rem 1.3rem;
+    border: 1px dashed var(--line-strong);
+    border-radius: 0.9rem;
+  }
+
+  .doc-note p {
+    flex: 1 1 24rem;
+    color: var(--muted);
+    font-size: 0.92rem;
+    line-height: 1.55;
+  }
+
+  .doc-note strong {
+    color: var(--ink);
+    font-weight: 700;
+  }
+
+  /* CTA */
+
+  .guide-cta {
+    background: var(--orange);
+    color: var(--ink);
+  }
+
+  .cta-grid {
+    display: grid;
+    gap: 1.6rem 4rem;
+  }
+
+  .cta-grid h2 {
+    margin-top: 1rem;
+    font-size: clamp(2.6rem, 5.5vw, 5.2rem);
+  }
+
+  .cta-lead {
+    max-width: 34rem;
+    font-size: clamp(1.05rem, 1.4vw, 1.22rem);
+    line-height: 1.55;
+  }
+
+  .cta-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.8rem;
+    margin-top: 1.6rem;
+  }
+
+  .cta-actions .btn--ghost {
+    border-color: rgba(17, 35, 29, 0.55);
+  }
+
+  @media (min-width: 640px) {
+    .short-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .stops {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .stage-flow {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .glossary-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .marks-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .doc-row {
+      grid-template-columns: minmax(11rem, 0.42fr) 1fr;
+      align-items: baseline;
+    }
+  }
+
+  @media (min-width: 900px) {
+    .hero-grid {
+      grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+      align-items: center;
+      gap: clamp(2.5rem, 6vw, 6rem);
+    }
+
+    .split-head {
+      grid-template-columns: 1.05fr 0.95fr;
+      align-items: end;
+    }
+
+    .stops {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .equation {
+      grid-template-columns: 0.9fr 1.1fr;
+      gap: clamp(2rem, 5vw, 4rem);
+      align-items: center;
+      padding: clamp(1.5rem, 3vw, 2.2rem);
+    }
+
+    .glossary-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .cta-grid {
+      grid-template-columns: 1.05fr 0.95fr;
+      align-items: end;
+    }
+  }
+
+  @media (max-width: 639px) {
+    .index-stamp {
+      right: -0.4rem;
+      bottom: -1.2rem;
+      width: 4.8rem;
+      height: 4.8rem;
+    }
+  }
+</style>

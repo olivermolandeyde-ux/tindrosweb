@@ -1,0 +1,1083 @@
+---
+// SPDX-License-Identifier: Apache-2.0
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ContourField from '../components/ContourField.astro';
+import { VARDE_STEPS, V10_PARTS, OPEN_QUESTIONS, TINDR_MILESTONES } from '../data/roadmap';
+
+const doneCount = VARDE_STEPS.filter((step) => step.status === 'done').length;
+const nextCount = VARDE_STEPS.filter((step) => step.status === 'next').length;
+const plannedCount = VARDE_STEPS.filter((step) => step.status === 'planned').length;
+
+const markers = Array.from({ length: 16 }, (_, index) => ({
+  label: `V${index}`,
+  status: index <= 13 ? 'done' : index === 14 ? 'next' : 'planned',
+  major: [0, 5, 10, 13, 14, 15].includes(index),
+}));
+
+const settled = OPEN_QUESTIONS.filter((q) => q.before.startsWith('Settled'));
+const open = OPEN_QUESTIONS.filter((q) => !q.before.startsWith('Settled'));
+
+const inline = (text: string) => text.replace(/`([^`]+)`/g, '<code>$1</code>');
+---
+
+<BaseLayout
+  title="Roadmap — V0 to V15"
+  description="The Varde route from V0 to V15: what is delivered, what is next in V14, and what lies ahead in V15. Plus the open questions and the Tindr OS track."
+>
+  <!-- HERO -->
+  <section class="roadmap-hero dark" aria-labelledby="roadmap-title">
+    <div class="hero-lines" aria-hidden="true"><ContourField tone="dark" /></div>
+    <div class="shell">
+      <div class="hero-copy">
+        <p class="eyebrow">03 · The route</p>
+        <h1 id="roadmap-title">From V0<br />to <em>V15.</em></h1>
+        <p class="hero-lead">
+          Milestones are taken in order. None is skipped. V0–V13 are delivered. V14 is the current
+          focus: advanced language features and Varde IDE 1.0. V15 is ready for production.
+        </p>
+      </div>
+
+      <div class="progress-card reveal">
+        <div class="progress-top">
+          <div>
+            <span class="mono">Markers delivered</span>
+            <strong>14 <small>/ 16</small></strong>
+          </div>
+          <div class="progress-legend">
+            <span><i class="pdot pdot--done"></i>Delivered</span>
+            <span><i class="pdot pdot--next"></i>Next</span>
+            <span><i class="pdot pdot--planned"></i>Ahead</span>
+          </div>
+        </div>
+
+        <div class="progress-rail" role="img" aria-label="V0 to V13 are delivered. V14 is next. V15 lies ahead.">
+          {markers.map((marker) => (
+            <span
+              class:list={['p-marker', `p-marker--${marker.status}`, { 'is-major': marker.major }]}
+              aria-hidden="true"
+            >
+              <i></i>
+              {marker.major && <b>{marker.label}</b>}
+            </span>
+          ))}
+        </div>
+
+        <div class="progress-foot">
+          <span><b>14 delivered</b> · V0–V13</span>
+          <span><b>Next</b> · V14</span>
+          <span><b>Ahead</b> · V15</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TIMELINE -->
+  <section class="section" id="timeline" aria-labelledby="timeline-title">
+    <div class="shell">
+      <header class="timeline-head reveal">
+        <div>
+          <p class="eyebrow">Seven stops</p>
+          <h2 id="timeline-title">The road, marked and <em>checked.</em></h2>
+        </div>
+        <p class="lead">
+          V0–V9 are grouped as the foundation. V10 to V15 each have their own marker. Open a
+          milestone to read what it means, what it proves and what is still open.
+        </p>
+      </header>
+
+      <div class="filter-bar reveal">
+        <div class="filters" role="group" aria-label="Filter milestones">
+          <button type="button" class="filter-btn is-active" data-filter="all" aria-pressed="true">
+            All <span>{VARDE_STEPS.length}</span>
+          </button>
+          <button type="button" class="filter-btn" data-filter="done" aria-pressed="false">
+            Delivered <span>{doneCount}</span>
+          </button>
+          <button type="button" class="filter-btn" data-filter="next" aria-pressed="false">
+            Next <span>{nextCount}</span>
+          </button>
+          <button type="button" class="filter-btn" data-filter="planned" aria-pressed="false">
+            Ahead <span>{plannedCount}</span>
+          </button>
+        </div>
+        <p class="filter-status" aria-live="polite">
+          Showing <strong data-visible-count>{VARDE_STEPS.length}</strong> of {VARDE_STEPS.length} stops
+        </p>
+      </div>
+
+      <div class="timeline">
+        {VARDE_STEPS.map((step) => (
+          <article
+            class:list={['stop', `stop--${step.status}`, 'reveal']}
+            id={step.id}
+            data-status={step.status}
+          >
+            <div class="stop-rail" aria-hidden="true">
+              <span class="stop-dot"></span>
+            </div>
+
+            <div class="stop-card">
+              <div class="stop-top">
+                <div class="stop-heading">
+                  <span class="stop-code">{step.code}</span>
+                  <span class="stop-num mono">/ {step.numeral}</span>
+                </div>
+                <span class:list={['pill', `pill--${step.status}`]}>{step.statusLabel}</span>
+              </div>
+
+              <h2 class="stop-title">{step.title}</h2>
+              <p class="stop-summary">{step.summary}</p>
+
+              <ul class="stop-points">
+                {step.points.map((point) => (
+                  <li set:html={inline(point)}></li>
+                ))}
+              </ul>
+
+              {step.id === 'v10' && (
+                <div class="v10-parts">
+                  <p class="v10-title mono">Inside V10</p>
+                  <ol>
+                    {V10_PARTS.map((part) => (
+                      <li>
+                        <span>{part.code}</span>
+                        <p>{part.name}</p>
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+              )}
+
+              {step.note && <p class="stop-note">{step.note}</p>}
+            </div>
+          </article>
+        ))}
+      </div>
+
+      <p class="empty-state" data-empty hidden>No stops match this filter.</p>
+    </div>
+  </section>
+
+  <!-- MARKS -->
+  <section class="section section--paper-2" aria-labelledby="marks-title">
+    <div class="shell">
+      <header class="timeline-head reveal">
+        <div>
+          <p class="eyebrow">How to read the marks</p>
+          <h2 id="marks-title">Three labels. <em>No fog.</em></h2>
+        </div>
+        <p class="lead">
+          Every claim in the project carries one of three marks. This keeps a hope from being read
+          as a fact, and a decision from drifting without a new written decision.
+        </p>
+      </header>
+
+      <div class="marks-grid">
+        <article class="mark-card mark-card--decided reveal">
+          <div class="mark-head"><span class="mark-symbol">●</span><span class="mono">Decided</span></div>
+          <h3>Set, and written down.</h3>
+          <p>Lives in AGENTS.md, docs/decisions.md or an approved milestone plan. Changes only with a new written decision.</p>
+        </article>
+        <article class="mark-card mark-card--planned reveal">
+          <div class="mark-head"><span class="mark-symbol">◐</span><span class="mono">Planned goal</span></div>
+          <h3>A goal, not a design.</h3>
+          <p>Oliver has set the goal, but the technical details are not decided yet. They are written when work starts.</p>
+        </article>
+        <article class="mark-card mark-card--open reveal">
+          <div class="mark-head"><span class="mark-symbol">○</span><span class="mono">Open question</span></div>
+          <h3>Not decided yet.</h3>
+          <p>Must be answered before work that depends on it can start. It stays listed here until then.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- OPEN QUESTIONS -->
+  <section class="section" id="open-questions" aria-labelledby="questions-title">
+    <div class="shell">
+      <header class="timeline-head reveal">
+        <div>
+          <p class="eyebrow">Open questions</p>
+          <h2 id="questions-title">What is not decided <em>yet.</em></h2>
+        </div>
+        <p class="lead">
+          An open question is not a failure. It is a marker that says: do not build on this until
+          it has an answer. Below are the questions that still shape the route.
+        </p>
+      </header>
+
+      <div class="question-grid">
+        {open.map((q, index) => (
+          <article class="question-card reveal">
+            <div class="q-top">
+              <span class="q-num mono">Q{String(index + 1).padStart(2, '0')}</span>
+              <span class="pill pill--planned">Open</span>
+            </div>
+            <h3>{q.question}</h3>
+            <p class="q-before"><span class="mono">Must be clear before</span> {q.before}</p>
+          </article>
+        ))}
+      </div>
+
+      <div class="settled-box reveal">
+        <p class="settled-title mono">Already settled</p>
+        <div class="settled-list">
+          {settled.map((q) => (
+            <div class="settled-item">
+              <span class="pill pill--done">Settled</span>
+              <p>{q.question} <strong>{q.before.replace(/^Settled in /, '· ')}</strong></p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TINDR TRACK -->
+  <section class="section section--pine dark" aria-labelledby="tindr-track-title">
+    <div class="shell">
+      <header class="timeline-head reveal">
+        <div>
+          <p class="eyebrow">The other route</p>
+          <h2 id="tindr-track-title">Tindr OS has its own <em>milestones.</em></h2>
+        </div>
+        <p class="lead">
+          Tindr is tracked in 23 milestones, M0 to M22. This is the public snapshot from November
+          2026: M0–M2 are tagged and done, M3 is underway, and M4–M22 are planned.
+        </p>
+      </header>
+
+      <div class="tindr-track reveal">
+        {TINDR_MILESTONES.map((m) => (
+          <span
+            class:list={['m-pill', `m-pill--${m.status}`]}
+            title={`${m.code} · ${m.title}`}
+          >
+            <b>{m.code}</b>
+            {m.title}
+          </span>
+        ))}
+      </div>
+
+      <div class="track-foot reveal">
+        <div class="track-legend">
+          <span><i class="pdot pdot--done"></i>Done · M0–M2</span>
+          <span><i class="pdot pdot--next"></i>Underway · M3</span>
+          <span><i class="pdot pdot--planned"></i>Planned · M4–M22</span>
+        </div>
+        <a class="btn btn--orange" href="/tindr">
+          Meet Tindr OS
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M9 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5" /></svg>
+        </a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const filterButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-filter]'));
+  const stops = Array.from(document.querySelectorAll<HTMLElement>('.stop'));
+  const countNode = document.querySelector<HTMLElement>('[data-visible-count]');
+  const emptyNode = document.querySelector<HTMLElement>('[data-empty]');
+
+  const applyFilter = (filter: string) => {
+    let visible = 0;
+    for (const stop of stops) {
+      const matches = filter === 'all' || stop.dataset.status === filter;
+      stop.hidden = !matches;
+      if (matches) visible += 1;
+    }
+    if (countNode) countNode.textContent = String(visible);
+    if (emptyNode) emptyNode.hidden = visible !== 0;
+  };
+
+  for (const button of filterButtons) {
+    button.addEventListener('click', () => {
+      const filter = button.dataset.filter ?? 'all';
+      for (const candidate of filterButtons) {
+        const active = candidate === button;
+        candidate.classList.toggle('is-active', active);
+        candidate.setAttribute('aria-pressed', String(active));
+      }
+      applyFilter(filter);
+    });
+  }
+</script>
+
+<style>
+  /* HERO */
+
+  .roadmap-hero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    padding: clamp(3rem, 7vw, 6rem) 0 clamp(3rem, 6vw, 5rem);
+    background: var(--ink);
+    color: var(--cream);
+  }
+
+  .hero-lines {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+  }
+
+  .hero-copy {
+    max-width: 48rem;
+  }
+
+  .hero-copy h1 {
+    margin-top: 1rem;
+    margin-bottom: 1.4rem;
+    color: var(--cream);
+    font-size: clamp(4rem, 11vw, 9.6rem);
+    line-height: 0.8;
+  }
+
+  .hero-copy h1 em {
+    color: var(--orange);
+  }
+
+  .hero-lead {
+    max-width: 39rem;
+    color: var(--cream-muted);
+    font-size: clamp(1.08rem, 1.45vw, 1.26rem);
+    line-height: 1.55;
+  }
+
+  .progress-card {
+    margin-top: clamp(2.5rem, 5vw, 4rem);
+    padding: clamp(1.25rem, 2.5vw, 1.9rem);
+    border: 1px solid var(--dark-line);
+    border-radius: 1.1rem;
+    background: rgba(244, 239, 226, 0.055);
+    backdrop-filter: blur(4px);
+  }
+
+  .progress-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.7rem;
+  }
+
+  .progress-top .mono {
+    display: block;
+    font-size: 0.6rem;
+    font-weight: 600;
+    letter-spacing: 0.11em;
+    text-transform: uppercase;
+    color: var(--cream-muted);
+  }
+
+  .progress-top strong {
+    display: block;
+    margin-top: 0.3rem;
+    font-family: var(--font-display);
+    font-size: clamp(2.6rem, 5vw, 4rem);
+    font-weight: 540;
+    letter-spacing: -0.05em;
+    line-height: 0.9;
+  }
+
+  .progress-top small {
+    font-family: var(--font-mono);
+    font-size: 0.3em;
+    font-weight: 500;
+    letter-spacing: 0;
+    color: var(--cream-muted);
+  }
+
+  .progress-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem 1rem;
+    font-family: var(--font-mono);
+    font-size: 0.58rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--cream-muted);
+  }
+
+  .progress-legend span,
+  .track-legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .pdot {
+    display: inline-block;
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+  }
+
+  .pdot--done { background: var(--orange); }
+  .pdot--next { background: var(--lime); }
+  .pdot--planned { border: 1.5px solid var(--cream-muted); }
+
+  .progress-rail {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(16, minmax(0, 1fr));
+    align-items: start;
+    gap: 0;
+    padding-top: 0.4rem;
+  }
+
+  .progress-rail::before {
+    content: '';
+    position: absolute;
+    top: 1.07rem;
+    left: 0.4rem;
+    right: 0.4rem;
+    height: 2px;
+    background: linear-gradient(90deg, var(--orange) 0%, var(--orange) 86%, var(--lime) 86%, var(--lime) 93%, rgba(244, 239, 226, 0.22) 93%);
+  }
+
+  .p-marker {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 0;
+  }
+
+  .p-marker i {
+    display: block;
+    width: 0.7rem;
+    height: 0.7rem;
+    margin-top: 0.5rem;
+    border-radius: 50%;
+    border: 2px solid var(--ink);
+    background: var(--orange);
+  }
+
+  .p-marker--next i {
+    width: 1.05rem;
+    height: 1.05rem;
+    margin-top: 0.33rem;
+    background: var(--lime);
+    border-color: var(--lime);
+    box-shadow: 0 0 0 4px rgba(221, 229, 111, 0.2);
+  }
+
+  .p-marker--planned i {
+    background: var(--ink);
+    border: 2px solid var(--cream-muted);
+  }
+
+  .p-marker b {
+    font-family: var(--font-mono);
+    font-size: 0.55rem;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    color: var(--cream);
+    white-space: nowrap;
+  }
+
+  .p-marker--next b {
+    color: var(--lime);
+  }
+
+  .progress-foot {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 2rem;
+    margin-top: 1rem;
+    padding-top: 0.9rem;
+    border-top: 1px solid var(--dark-line);
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    letter-spacing: 0.04em;
+    color: var(--cream-muted);
+  }
+
+  .progress-foot b {
+    color: var(--cream);
+    font-weight: 600;
+  }
+
+  /* TIMELINE */
+
+  .timeline-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem 4rem;
+    margin-bottom: clamp(2.2rem, 4vw, 3.5rem);
+  }
+
+  .timeline-head h2 {
+    margin-top: 1rem;
+    max-width: 14ch;
+  }
+
+  .filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.8rem 1.5rem;
+    margin-bottom: 2rem;
+    padding: 0.75rem;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-pill);
+    background: var(--paper-bright);
+  }
+
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+  }
+
+  .filter-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.55rem 0.85rem;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: transparent;
+    color: var(--ink-2);
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background var(--fast) ease, color var(--fast) ease;
+  }
+
+  .filter-btn:hover {
+    background: color-mix(in srgb, var(--ink) 8%, transparent);
+  }
+
+  .filter-btn.is-active {
+    background: var(--ink);
+    color: var(--cream);
+  }
+
+  .filter-btn span {
+    display: inline-grid;
+    place-items: center;
+    min-width: 1.25rem;
+    padding: 0.1rem 0.3rem;
+    border-radius: var(--radius-pill);
+    background: color-mix(in srgb, currentColor 15%, transparent);
+    font-size: 0.56rem;
+    line-height: 1.4;
+  }
+
+  .filter-status {
+    padding-right: 0.7rem;
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .filter-status strong {
+    color: var(--ink);
+  }
+
+  .timeline {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .stop {
+    display: grid;
+    grid-template-columns: 1.5rem 1fr;
+    gap: 0.75rem;
+    scroll-margin-top: calc(var(--header-height) + 1.5rem);
+  }
+
+  .stop[hidden] {
+    display: none;
+  }
+
+  .stop-rail {
+    position: relative;
+  }
+
+  .stop-rail::after {
+    content: '';
+    position: absolute;
+    top: 2.6rem;
+    bottom: 0;
+    left: 50%;
+    width: 1px;
+    background: var(--line-strong);
+    transform: translateX(-50%);
+  }
+
+  .stop:last-child .stop-rail::after {
+    display: none;
+  }
+
+  .stop-dot {
+    position: relative;
+    z-index: 1;
+    display: block;
+    width: 0.8rem;
+    height: 0.8rem;
+    margin: 0.55rem auto 0;
+    border-radius: 50%;
+    border: 2px solid var(--ink);
+    background: var(--paper);
+  }
+
+  .stop--done .stop-dot {
+    background: var(--green);
+    border-color: var(--green);
+  }
+
+  .stop--next .stop-dot {
+    background: var(--orange);
+    border-color: var(--ink);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--orange) 28%, transparent);
+  }
+
+  .stop--planned .stop-dot {
+    background: var(--paper);
+    border-color: var(--muted);
+  }
+
+  .stop-card {
+    min-width: 0;
+    margin-bottom: 1.2rem;
+    padding: clamp(1.3rem, 2.5vw, 2rem);
+    border: 1px solid var(--line-strong);
+    border-radius: 1.1rem;
+    background: var(--paper-bright);
+    scroll-margin-top: calc(var(--header-height) + 1.5rem);
+    transition: border-color var(--fast) ease, box-shadow var(--fast) ease;
+  }
+
+  .stop--next .stop-card {
+    border: 1.5px solid var(--ink);
+    background: color-mix(in srgb, var(--orange) 13%, var(--paper-bright));
+    box-shadow: 7px 7px 0 var(--ink);
+  }
+
+  .stop--planned .stop-card {
+    background: color-mix(in srgb, var(--paper-bright) 55%, transparent);
+  }
+
+  .stop-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.7rem;
+    margin-bottom: 1rem;
+  }
+
+  .stop-heading {
+    display: flex;
+    align-items: baseline;
+    gap: 0.45rem;
+  }
+
+  .stop-code {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    color: var(--orange-dark);
+  }
+
+  .stop--next .stop-code {
+    color: var(--ink);
+  }
+
+  .stop-num {
+    font-size: 0.6rem;
+    color: var(--muted);
+  }
+
+  .stop-title {
+    max-width: 20ch;
+    margin-bottom: 0.75rem;
+    font-size: clamp(2rem, 4vw, 3.3rem);
+    line-height: 0.98;
+  }
+
+  .stop-summary {
+    max-width: 46rem;
+    margin-bottom: 1rem;
+    color: var(--ink-2);
+    font-size: clamp(1rem, 1.3vw, 1.12rem);
+    line-height: 1.55;
+  }
+
+  .stop-points {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    max-width: 48rem;
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  .stop-points li {
+    position: relative;
+    padding-left: 1.1rem;
+    color: var(--muted);
+    font-size: 0.94rem;
+    line-height: 1.55;
+  }
+
+  .stop-points li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.62em;
+    width: 0.35rem;
+    height: 0.35rem;
+    border-radius: 50%;
+    background: var(--orange-dark);
+  }
+
+  .stop :global(code) {
+    padding: 0.08rem 0.3rem;
+    border-radius: 0.25rem;
+    background: var(--paper-2);
+    color: var(--ink);
+    font-family: var(--font-mono);
+    font-size: 0.82em;
+  }
+
+  .stop-note {
+    margin-top: 1.2rem;
+    padding-top: 0.9rem;
+    border-top: 1px dashed var(--line-strong);
+    font-family: var(--font-mono);
+    font-size: 0.64rem;
+    line-height: 1.55;
+    letter-spacing: 0.01em;
+    color: var(--muted);
+  }
+
+  .v10-parts {
+    margin-top: 1.3rem;
+    padding: 1rem;
+    border: 1px solid var(--line);
+    border-radius: 0.8rem;
+    background: var(--paper);
+  }
+
+  .v10-title {
+    margin-bottom: 0.7rem;
+    font-size: 0.6rem;
+    font-weight: 600;
+    letter-spacing: 0.11em;
+    text-transform: uppercase;
+    color: var(--orange-dark);
+  }
+
+  .v10-parts ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.4rem;
+  }
+
+  .v10-parts li {
+    display: grid;
+    grid-template-columns: 3.4rem 1fr;
+    gap: 0.6rem;
+    padding-top: 0.4rem;
+    border-top: 1px solid var(--line);
+    font-size: 0.82rem;
+    line-height: 1.4;
+  }
+
+  .v10-parts li span {
+    font-family: var(--font-mono);
+    font-size: 0.58rem;
+    font-weight: 600;
+    color: var(--muted);
+    padding-top: 0.15rem;
+  }
+
+  .empty-state {
+    padding: 2rem;
+    border: 1px dashed var(--line-strong);
+    border-radius: 0.8rem;
+    text-align: center;
+    color: var(--muted);
+  }
+
+  /* MARKS */
+
+  .marks-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+  }
+
+  .mark-card {
+    padding: 1.4rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 1rem;
+  }
+
+  .mark-card--decided { background: var(--ink); color: var(--cream); border-color: var(--ink); }
+  .mark-card--planned { background: var(--orange); color: var(--ink); border-color: var(--ink); }
+  .mark-card--open { background: var(--paper-bright); color: var(--ink); }
+
+  .mark-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 2rem;
+  }
+
+  .mark-head .mono {
+    font-size: 0.62rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .mark-symbol {
+    font-size: 1rem;
+    line-height: 1;
+  }
+
+  .mark-card h3 {
+    margin-bottom: 0.6rem;
+    font-size: clamp(1.55rem, 2.4vw, 2rem);
+  }
+
+  .mark-card p {
+    font-size: 0.9rem;
+    line-height: 1.55;
+  }
+
+  .mark-card--decided p { color: var(--cream-muted); }
+  .mark-card--planned p { color: var(--ink-2); }
+  .mark-card--open p { color: var(--muted); }
+
+  /* QUESTIONS */
+
+  .question-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+  }
+
+  .question-card {
+    display: flex;
+    flex-direction: column;
+    min-height: 13rem;
+    padding: 1.4rem;
+    border: 1px dashed var(--line-strong);
+    border-radius: 1rem;
+    background: color-mix(in srgb, var(--paper-bright) 62%, transparent);
+  }
+
+  .q-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 2rem;
+  }
+
+  .q-num {
+    font-size: 0.62rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: var(--orange-dark);
+  }
+
+  .question-card h3 {
+    margin-bottom: 1rem;
+    font-size: clamp(1.3rem, 2vw, 1.65rem);
+    line-height: 1.12;
+  }
+
+  .q-before {
+    margin-top: auto;
+    font-size: 0.82rem;
+    line-height: 1.45;
+    color: var(--muted);
+  }
+
+  .q-before .mono {
+    display: block;
+    margin-bottom: 0.25rem;
+    font-size: 0.55rem;
+    font-weight: 600;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--ink-2);
+  }
+
+  .settled-box {
+    margin-top: 1.5rem;
+    padding: 1.2rem 1.4rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 1rem;
+    background: var(--paper-bright);
+  }
+
+  .settled-title {
+    margin-bottom: 0.8rem;
+    font-size: 0.6rem;
+    font-weight: 600;
+    letter-spacing: 0.11em;
+    text-transform: uppercase;
+    color: var(--green);
+  }
+
+  .settled-list {
+    display: grid;
+    gap: 0.7rem;
+  }
+
+  .settled-item {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 0.5rem 0.8rem;
+  }
+
+  .settled-item p {
+    flex: 1 1 20rem;
+    color: var(--muted);
+    font-size: 0.88rem;
+    line-height: 1.5;
+  }
+
+  .settled-item strong {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  /* TINDR TRACK */
+
+  .tindr-track {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+
+  .m-pill {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.4rem;
+    padding: 0.42rem 0.65rem;
+    border: 1px solid var(--dark-line);
+    border-radius: 0.45rem;
+    color: var(--cream-muted);
+    font-size: 0.7rem;
+    line-height: 1.3;
+  }
+
+  .m-pill b {
+    font-family: var(--font-mono);
+    font-size: 0.58rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+  }
+
+  .m-pill--done {
+    border-color: rgba(239, 90, 43, 0.6);
+    background: rgba(239, 90, 43, 0.12);
+    color: var(--cream);
+  }
+
+  .m-pill--current {
+    border-color: var(--lime);
+    background: var(--lime);
+    color: var(--ink);
+  }
+
+  .m-pill--current b {
+    color: var(--ink);
+  }
+
+  .track-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: 1.8rem;
+    padding-top: 1.3rem;
+    border-top: 1px solid var(--dark-line);
+  }
+
+  .track-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem 1.2rem;
+    font-family: var(--font-mono);
+    font-size: 0.58rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--cream-muted);
+  }
+
+  @media (min-width: 640px) {
+    .marks-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .question-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 800px) {
+    .timeline-head {
+      grid-template-columns: 1.05fr 0.95fr;
+      align-items: end;
+    }
+
+    .stop {
+      grid-template-columns: 2.2rem 1fr;
+      gap: 1rem;
+    }
+  }
+
+  @media (min-width: 1000px) {
+    .question-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 639px) {
+    .filter-bar {
+      border-radius: 1rem;
+    }
+
+    .filter-status {
+      padding-left: 0.6rem;
+      padding-bottom: 0.2rem;
+    }
+
+    .v10-parts li {
+      grid-template-columns: 3rem 1fr;
+    }
+
+    .p-marker b {
+      font-size: 0.46rem;
+    }
+
+    .progress-rail::before {
+      left: 0.1rem;
+      right: 0.1rem;
+    }
+  }
+</style>

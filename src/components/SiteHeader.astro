@@ -1,0 +1,406 @@
+---
+// SPDX-License-Identifier: Apache-2.0
+import Mark from './Mark.astro';
+import { NAV_ITEMS, SITE } from '../data/site';
+
+const rawPath = Astro.url.pathname;
+const current = rawPath === '/' ? '/' : rawPath.replace(/\/+$/, '');
+const isActive = (href: string) => href === current;
+---
+
+<header class="site-header" data-site-header>
+  <div class="shell header-bar">
+    <a class="brand" href="/" aria-label={`${SITE.name} home`}>
+      <Mark class="brand-mark" label="" />
+      <span class="brand-name">Tindr</span>
+      <span class="brand-slash" aria-hidden="true">/</span>
+      <span class="brand-sub">Varde</span>
+    </a>
+
+    <nav class="desktop-nav" aria-label="Primary">
+      {NAV_ITEMS.filter((item) => !item.emphasis).map((item) => (
+        <a
+          class:list={['nav-link', { 'is-active': isActive(item.href) }]}
+          href={item.href}
+          aria-current={isActive(item.href) ? 'page' : undefined}
+        >
+          <span class="nav-index">{item.index}</span>
+          <span>{item.label}</span>
+        </a>
+      ))}
+    </nav>
+
+    <div class="header-actions">
+      <a class="header-cta" href="/download">
+        <span class="cta-dot" aria-hidden="true"></span>
+        Get Tindr
+      </a>
+      <button
+        class="menu-toggle"
+        type="button"
+        aria-expanded="false"
+        aria-controls="mobile-menu"
+        data-menu-toggle
+      >
+        <span class="menu-label">Menu</span>
+        <span class="menu-bars" aria-hidden="true"><i></i><i></i></span>
+      </button>
+    </div>
+  </div>
+
+  <div class="mobile-panel" id="mobile-menu" data-menu hidden>
+    <div class="shell mobile-inner">
+      <p class="mobile-kicker mono">FIELD INDEX · 2026</p>
+      <nav class="mobile-nav" aria-label="Primary mobile">
+        {NAV_ITEMS.map((item) => (
+          <a
+            class:list={['mobile-link', { 'is-active': isActive(item.href) }]}
+            href={item.href}
+            aria-current={isActive(item.href) ? 'page' : undefined}
+          >
+            <span class="mobile-index">{item.index}</span>
+            <span class="mobile-name">{item.label}</span>
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M9 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5" /></svg>
+          </a>
+        ))}
+      </nav>
+      <div class="mobile-foot">
+        <p>Varde is the language.<br />Tindr is the summit.</p>
+        <span class="pill pill--next">V14 next</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<script>
+  const toggle = document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
+  const menu = document.querySelector<HTMLElement>('[data-menu]');
+
+  if (toggle && menu) {
+    const label = toggle.querySelector<HTMLElement>('.menu-label');
+
+    const setOpen = (open: boolean) => {
+      toggle.setAttribute('aria-expanded', String(open));
+      menu.hidden = !open;
+      document.documentElement.classList.toggle('menu-open', open);
+      if (label) label.textContent = open ? 'Close' : 'Menu';
+      if (open) {
+        menu.querySelector<HTMLAnchorElement>('a')?.focus();
+      }
+    };
+
+    toggle.addEventListener('click', () => {
+      setOpen(toggle.getAttribute('aria-expanded') !== 'true');
+    });
+
+    menu.addEventListener('click', (event) => {
+      if ((event.target as Element).closest('a')) setOpen(false);
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') {
+        setOpen(false);
+        toggle.focus();
+      }
+    });
+
+    window.addEventListener('resize', () => {
+      if (window.innerWidth > 980 && toggle.getAttribute('aria-expanded') === 'true') {
+        setOpen(false);
+      }
+    });
+  }
+</script>
+
+<style>
+  :global(html.menu-open) {
+    overflow: hidden;
+  }
+
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 60;
+    background: var(--paper);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .header-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.25rem;
+    min-height: var(--header-height);
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    color: var(--ink);
+    text-decoration: none;
+    flex: none;
+  }
+
+  .brand-mark {
+    width: 2.15rem;
+    height: auto;
+  }
+
+  .brand-name {
+    font-family: var(--font-sans);
+    font-size: 1.15rem;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+  }
+
+  .brand-slash {
+    color: var(--orange);
+    font-family: var(--font-display);
+    font-size: 1.35rem;
+    font-style: italic;
+    line-height: 1;
+  }
+
+  .brand-sub {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .desktop-nav {
+    display: none;
+    align-items: center;
+    gap: 0.1rem;
+    margin-left: auto;
+  }
+
+  .nav-link {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.38rem;
+    padding: 0.55rem 0.78rem;
+    border-radius: var(--radius-pill);
+    color: var(--ink-2);
+    font-size: 0.95rem;
+    text-decoration: none;
+    transition: background var(--fast) ease, color var(--fast) ease;
+  }
+
+  .nav-link:hover {
+    background: color-mix(in srgb, var(--ink) 7%, transparent);
+    color: var(--ink);
+  }
+
+  .nav-link.is-active {
+    background: var(--ink);
+    color: var(--cream);
+  }
+
+  .nav-index {
+    font-family: var(--font-mono);
+    font-size: 0.55rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    opacity: 0.6;
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    flex: none;
+  }
+
+  .header-cta {
+    display: none;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.55rem;
+    padding: 0.55rem 1rem;
+    border: 1px solid var(--ink);
+    border-radius: var(--radius-pill);
+    background: var(--orange);
+    color: var(--ink);
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-decoration: none;
+    text-transform: uppercase;
+    transition: transform var(--fast) var(--ease), background var(--fast) ease;
+  }
+
+  .header-cta:hover {
+    background: var(--orange-bright);
+    transform: translateY(-2px);
+  }
+
+  .cta-dot {
+    width: 0.46rem;
+    height: 0.46rem;
+    border-radius: 50%;
+    background: var(--ink);
+  }
+
+  .menu-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+    min-height: 2.55rem;
+    padding: 0.55rem 0.9rem;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-pill);
+    background: transparent;
+    color: var(--ink);
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+
+  .menu-bars {
+    display: grid;
+    gap: 4px;
+    width: 1rem;
+  }
+
+  .menu-bars i {
+    display: block;
+    height: 1.5px;
+    background: currentColor;
+    transition: transform var(--fast) var(--ease);
+  }
+
+  .menu-toggle[aria-expanded='true'] .menu-bars i:first-child {
+    transform: translateY(2.75px) rotate(45deg);
+  }
+
+  .menu-toggle[aria-expanded='true'] .menu-bars i:last-child {
+    transform: translateY(-2.75px) rotate(-45deg);
+  }
+
+  .mobile-panel {
+    position: fixed;
+    inset: var(--header-height) 0 0;
+    z-index: 55;
+    overflow-y: auto;
+    background: var(--paper);
+    border-top: 1px solid var(--line);
+    animation: panel-in 280ms var(--ease) both;
+  }
+
+  .mobile-panel[hidden] {
+    display: none;
+  }
+
+  @keyframes panel-in {
+    from {
+      opacity: 0;
+      transform: translateY(-10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .mobile-inner {
+    display: flex;
+    flex-direction: column;
+    min-height: 100%;
+    padding-top: 2rem;
+    padding-bottom: 2rem;
+  }
+
+  .mobile-kicker {
+    margin-bottom: 1.25rem;
+    color: var(--muted);
+    font-size: 0.65rem;
+    letter-spacing: 0.14em;
+  }
+
+  .mobile-nav {
+    display: flex;
+    flex-direction: column;
+    border-top: 1px solid var(--line);
+  }
+
+  .mobile-link {
+    display: grid;
+    grid-template-columns: 2.6rem 1fr auto;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 1rem 0;
+    border-bottom: 1px solid var(--line);
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  .mobile-index {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    color: var(--orange-dark);
+  }
+
+  .mobile-name {
+    font-family: var(--font-display);
+    font-size: clamp(1.9rem, 7vw, 2.8rem);
+    font-weight: 520;
+    letter-spacing: -0.035em;
+    line-height: 1;
+  }
+
+  .mobile-link svg {
+    width: 1.1rem;
+    height: 1.1rem;
+    color: var(--muted);
+    transition: transform var(--fast) var(--ease);
+  }
+
+  .mobile-link:hover svg,
+  .mobile-link.is-active svg {
+    color: var(--orange-dark);
+    transform: translateX(4px);
+  }
+
+  .mobile-link.is-active .mobile-name {
+    font-style: italic;
+    font-variation-settings: 'opsz' 100, 'SOFT' 70, 'WONK' 1;
+  }
+
+  .mobile-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: auto;
+    padding-top: 2.25rem;
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+
+  @media (min-width: 600px) {
+    .header-cta {
+      display: inline-flex;
+    }
+  }
+
+  @media (min-width: 980px) {
+    .desktop-nav {
+      display: flex;
+    }
+
+    .menu-toggle {
+      display: none;
+    }
+
+    .mobile-panel {
+      display: none !important;
+    }
+  }
+</style>
