@@ -1,0 +1,212 @@
+---
+// SPDX-License-Identifier: Apache-2.0
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ContourField from '../components/ContourField.astro';
+import Mark from '../components/Mark.astro';
+---
+
+<BaseLayout
+  title="Off the trail"
+  description="This page is not part of the Tindr and Varde site. Follow a marked route back."
+  noindex
+>
+  <section class="lost dark" aria-labelledby="lost-title">
+    <div class="lost-lines" aria-hidden="true"><ContourField tone="dark" /></div>
+    <div class="shell lost-grid">
+      <div class="lost-copy">
+        <p class="eyebrow">404 · No marker here</p>
+        <h1 id="lost-title">Off the <em>trail.</em></h1>
+        <p class="lost-lead">
+          The address you followed is not part of the Tindr and Varde site. The cairn is still
+          standing. Pick a marked route below.
+        </p>
+        <div class="lost-actions">
+          <a class="btn btn--orange" href="/">
+            Back to the start
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M9 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5" /></svg>
+          </a>
+          <a class="btn btn--ghost-light" href="/field-guide">Open the field guide</a>
+        </div>
+        <nav class="lost-links" aria-label="Site pages">
+          <a href="/varde">Varde</a>
+          <a href="/tindr">Tindr OS</a>
+          <a href="/roadmap">Roadmap</a>
+          <a href="/download">Downloads</a>
+        </nav>
+      </div>
+
+      <div class="lost-art" aria-hidden="true">
+        <div class="lost-404">404</div>
+        <div class="lost-cairn">
+          <Mark class="lost-mark" label="" />
+        </div>
+        <div class="lost-note">
+          <span class="mono">Field note · 404</span>
+          <p>Wrong turn. The route is marked in orange.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .lost {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    min-height: 72vh;
+    display: flex;
+    align-items: center;
+    padding: clamp(3.5rem, 8vw, 7rem) 0;
+    background: var(--pine-2);
+    color: var(--cream);
+  }
+
+  .lost-lines {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+  }
+
+  .lost-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 3rem;
+    align-items: center;
+  }
+
+  .lost-copy h1 {
+    margin-top: 1.1rem;
+    font-size: clamp(4rem, 11vw, 9rem);
+    line-height: 0.8;
+    color: var(--cream);
+  }
+
+  .lost-copy h1 em {
+    color: var(--orange);
+  }
+
+  .lost-lead {
+    max-width: 35rem;
+    margin-top: 1.5rem;
+    color: var(--cream-muted);
+    font-size: clamp(1.06rem, 1.4vw, 1.22rem);
+    line-height: 1.55;
+  }
+
+  .lost-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1.8rem;
+  }
+
+  .lost-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.7rem 1.4rem;
+    margin-top: 2rem;
+    padding-top: 1.2rem;
+    border-top: 1px solid var(--dark-line);
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .lost-links a {
+    color: var(--cream-muted);
+    text-decoration: none;
+    transition: color var(--fast) ease;
+  }
+
+  .lost-links a:hover {
+    color: var(--lime);
+  }
+
+  .lost-art {
+    position: relative;
+    min-height: 24rem;
+  }
+
+  .lost-404 {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    font-family: var(--font-display);
+    font-size: clamp(9rem, 25vw, 19rem);
+    font-weight: 650;
+    letter-spacing: -0.08em;
+    line-height: 0.8;
+    color: transparent;
+    -webkit-text-stroke: 2px var(--orange);
+    transform: translate(-50%, -50%);
+    white-space: nowrap;
+    opacity: 0.9;
+  }
+
+  .lost-cairn {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 9rem;
+    height: 9rem;
+    border-radius: 50%;
+    background: var(--orange);
+    border: 2px solid var(--ink);
+    box-shadow: 7px 7px 0 var(--ink);
+    transform: translate(-50%, -62%);
+  }
+
+  .lost-mark {
+    width: 5.2rem;
+    color: var(--ink);
+  }
+
+  .lost-note {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    z-index: 2;
+    max-width: 13rem;
+    padding: 0.8rem 0.95rem;
+    border: 1.5px solid var(--ink);
+    border-radius: 0.55rem;
+    background: var(--cream);
+    color: var(--ink);
+    box-shadow: 4px 4px 0 var(--ink);
+    transform: rotate(2deg);
+  }
+
+  .lost-note .mono {
+    font-size: 0.55rem;
+    font-weight: 600;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--orange-dark);
+  }
+
+  .lost-note p {
+    margin-top: 0.3rem;
+    font-family: var(--font-display);
+    font-size: 1.02rem;
+    font-style: italic;
+    font-weight: 430;
+    line-height: 1.25;
+  }
+
+  @media (min-width: 900px) {
+    .lost-grid {
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 3rem;
+    }
+
+    .lost-art {
+      min-height: 30rem;
+    }
+  }
+</style>

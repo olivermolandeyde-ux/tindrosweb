@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://tindr.konfidensiell.no/sitemap.xml
+Sitemap: https://tindr.konfidensiell.no/sitemap-index.xml

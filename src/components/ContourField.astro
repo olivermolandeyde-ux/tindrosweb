@@ -1,0 +1,80 @@
+---
+// SPDX-License-Identifier: Apache-2.0
+interface Props {
+  class?: string;
+  tone?: 'warm' | 'dark';
+}
+
+const { class: className = '', tone = 'warm' } = Astro.props;
+
+function loop(
+  cx: number,
+  cy: number,
+  rx: number,
+  ry: number,
+  phase: number,
+  wobble: number,
+  steps = 72,
+): string {
+  const points: string[] = [];
+  for (let i = 0; i < steps; i++) {
+    const angle = (i / steps) * Math.PI * 2;
+    const wobbleAmount =
+      1 +
+      wobble * Math.sin(angle * 3 + phase) +
+      wobble * 0.55 * Math.cos(angle * 5 - phase * 1.7) +
+      wobble * 0.3 * Math.sin(angle * 2 + phase * 0.6);
+    const x = cx + Math.cos(angle) * rx * wobbleAmount;
+    const y = cy + Math.sin(angle) * ry * wobbleAmount;
+    points.push(`${x.toFixed(1)},${y.toFixed(1)}`);
+  }
+  return `M${points.join(' L')} Z`;
+}
+
+const centres = [
+  { cx: 165, cy: 175, rx: 245, ry: 175, phase: 0.4, rings: 8 },
+  { cx: 1035, cy: 120, rx: 195, ry: 130, phase: 2.2, rings: 7 },
+  { cx: 870, cy: 690, rx: 280, ry: 190, phase: 4.1, rings: 8 },
+];
+
+const paths = centres.flatMap((centre) =>
+  Array.from({ length: centre.rings }, (_, index) => {
+    const scale = 0.18 + index * 0.135;
+    return loop(
+      centre.cx,
+      centre.cy,
+      centre.rx * scale,
+      centre.ry * scale,
+      centre.phase + index * 0.25,
+      0.09 + index * 0.006,
+    );
+  }),
+);
+---
+
+<svg
+  class={`contour-field ${tone === 'dark' ? 'is-dark' : ''} ${className}`}
+  viewBox="0 0 1200 800"
+  preserveAspectRatio="xMidYMid slice"
+  fill="none"
+  aria-hidden="true"
+  focusable="false"
+>
+  <g stroke="currentColor" stroke-width="1.15" vector-effect="non-scaling-stroke">
+    {paths.map((d) => <path d={d}></path>)}
+  </g>
+</svg>
+
+<style>
+  .contour-field {
+    width: 100%;
+    height: 100%;
+    color: var(--ink);
+    opacity: 0.16;
+  }
+
+  .contour-field.is-dark {
+    color: var(--cream);
+    opacity: 0.15;
+  }
+</style>

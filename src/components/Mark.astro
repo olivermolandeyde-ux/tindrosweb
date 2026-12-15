@@ -1,0 +1,25 @@
+---
+// SPDX-License-Identifier: Apache-2.0
+interface Props {
+  class?: string;
+  label?: string;
+}
+
+const { class: className = '', label = 'Tindr' } = Astro.props;
+const VIEWBOX = '0 0 74575 33912';
+const LEFT = '31204,0 44143,14078 39870,19162 33895,13011 20479,33912 0,33912';
+const RIGHT = '51047,7319 74575,33912 70957,33912 53780,20921 46694,33912 28561,33912';
+---
+
+<svg
+  class={className}
+  viewBox={VIEWBOX}
+  fill="currentColor"
+  role={label ? 'img' : undefined}
+  aria-label={label || undefined}
+  aria-hidden={label ? undefined : 'true'}
+  focusable="false"
+>
+  <polygon points={LEFT}></polygon>
+  <polygon points={RIGHT}></polygon>
+</svg>
