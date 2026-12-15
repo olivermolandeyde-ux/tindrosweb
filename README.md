@@ -47,6 +47,7 @@ public/
   fonts/          Fjord Sans (WOFF2 and OTF)
   favicon.svg     orange field-guide favicon
   robots.txt      allows crawlers, points at the sitemap
+wrangler.jsonc    Cloudflare Workers static-assets deployment
 ```
 
 ## Content source of truth
@@ -70,6 +71,19 @@ npm run preview    # preview the production build
 ```
 
 Node 22 or later is recommended.
+
+## Deployment
+
+The site is a static Astro build. Cloudflare Workers serves the files in `dist/`
+as static assets; no Worker code or Cloudflare adapter is needed.
+
+```bash
+npm run deploy     # build, then deploy with Wrangler
+```
+
+`wrangler.jsonc` sets the Worker name, the compatibility date, the `./dist`
+assets directory, and the custom 404 page. The Cloudflare build command remains
+`npm run build`, and the deploy command remains `npx wrangler deploy`.
 
 ## Brand and licence
 
